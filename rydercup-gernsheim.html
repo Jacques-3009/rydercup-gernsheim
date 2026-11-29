@@ -76,6 +76,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .side{border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .side.g{background:var(--ger-soft)} .side.i{background:var(--int-soft)}
 .side h3{font-size:17px;text-transform:uppercase;letter-spacing:.05em}
+.side-h{display:flex;align-items:center;gap:8px}.side-h .sb-logo{width:28px;height:28px}
 .side.g h3{color:var(--ger)} .side.i h3{color:var(--fg)}
 .pl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-size:14px}
 .pl .nm{font-weight:600;overflow-wrap:anywhere}
@@ -210,6 +211,7 @@ table.live tr.cum td{border-top:2px solid var(--fg)}
 .tot-t.g{justify-content:flex-end;background:var(--ger)} .tot-t.i{background:var(--int);color:var(--int-ink)}
 .tot-t span{font-family:var(--display);font-weight:700;font-size:clamp(14px,3.2vw,20px);text-transform:uppercase;letter-spacing:.05em;overflow-wrap:anywhere}
 .tot-t b{font-family:var(--display);font-weight:800;font-size:clamp(40px,9vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.tot-logo{width:clamp(32px,7vw,52px);height:clamp(32px,7vw,52px);object-fit:contain;flex:none;margin-right:-6px;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 3px rgba(255,255,255,.7))}
 .tot-x{display:flex;align-items:center;padding:0 10px;font-family:var(--display);font-weight:800;font-size:28px;background:var(--sb-head)}
 .tot-split{text-align:center;font-size:13px;padding:8px 10px;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
 /* Sieger-Banner */
@@ -1052,7 +1054,7 @@ function viewStand(){
   const am = sessionPts("vierer"), pm = sessionPts("einzel");
   const total = winner ? "" : `<section class="tot" aria-label="Gesamtstand Rydercup">
     <div class="tot-h">Gesamtstand Rydercup ${esc(String(S.cfg.date || "").slice(0, 4))}</div>
-    <div class="tot-row"><div class="tot-t g"><span>Team Germany</span><b>${fmtPts(t.g)}</b></div><div class="tot-x">:</div><div class="tot-t i"><b>${fmtPts(t.i)}</b><span>Team International</span></div></div>
+    <div class="tot-row"><div class="tot-t g">${sbLogo("g").replace("sb-logo", "tot-logo")}<span>Team Germany</span><b>${fmtPts(t.g)}</b></div><div class="tot-x">:</div><div class="tot-t i"><b>${fmtPts(t.i)}</b>${sbLogo("i").replace("sb-logo", "tot-logo")}<span>Team International</span></div></div>
     <div class="tot-split">Vormittag ${fmtPts(am.g)} : ${fmtPts(am.i)} · Nachmittag ${fmtPts(pm.g)} : ${fmtPts(pm.i)}${am.live + pm.live ? ` · Hochrechnung ${fmtPts(t.pg)} : ${fmtPts(t.pi)}` : ""}</div></section>`;
   const note = S.arch ? `<div class="arch-note" role="status"><span>📜 <b>Archiv:</b> ${esc(S.arch.title || "Rydercup " + S.arch.year)} vom ${esc(fmtDate(S.arch.date))} – Aufstellungen und Ergebnisse wie gespielt.</span><button class="btn small" data-act="year" data-y="">Zurück zum Rydercup ${esc(S.curYear)}</button></div>` : "";
   return `${yearBar()}${note}${winner}${total}
@@ -1089,7 +1091,7 @@ function sideBlock(m, team, info){
   if (info && info.ready) foot = m.kind === "vierer"
     ? `<div class="spread"><span class="small muted">Team-Vorgabe ${num((team === "g" ? info.tg : info.ti).raw, 1)} →</span><span class="teamhcp">${team === "g" ? info.gVal : info.iVal}</span></div>`
     : `<div class="spread"><span class="small muted">Spielvorgabe 100 %</span><span class="teamhcp">${fmtSvg(team === "g" ? info.gVal : info.iVal)}</span></div>`;
-  return `<div class="side ${team}"><h3>${label}</h3>${rows}${foot}</div>`;
+  return `<div class="side ${team}"><h3 class="side-h">${sbLogo(team)}${label}</h3>${rows}${foot}</div>`;
 }
 
 function scoreTable(m, info, st){
