@@ -31,6 +31,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tb-rule:last-child{background:linear-gradient(to left,transparent,var(--gold))}
 .tb-txt{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(20px,4.6vw,34px);letter-spacing:.12em;text-transform:uppercase;color:#fff;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;column-gap:10px;row-gap:0;line-height:1.25}
 .tb-txt span{white-space:nowrap}
+/* Home: Haus-Symbol + Titel führen zurück zur Startseite (Live-Stand, aktuelles Jahr) */
+.tb-home{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;border-radius:10px;padding:2px 6px;min-width:0;cursor:pointer}
+.tb-home:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tb-ico{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);transition:background .2s,color .2s}
+.tb-home:hover .tb-ico{background:var(--gold);color:#13232c}
+.tb-home:hover .tb-txt span:not(:first-child){text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.tb-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){.tb-home{gap:8px;padding:0}.tb-ico{width:32px;height:32px}.tb-ico svg{width:20px;height:20px}}
 .tb-txt span:first-child{color:var(--gold)}
 .tb-txt i{font-style:normal;color:var(--gold)}
 @media (max-width:520px){.tb-txt{letter-spacing:.07em;column-gap:7px}.tb-rule{display:none}}
@@ -212,6 +220,11 @@ table.live tr.cum td{border-top:2px solid var(--fg)}
 .tot-t span{font-family:var(--display);font-weight:700;font-size:clamp(14px,3.2vw,20px);text-transform:uppercase;letter-spacing:.05em;overflow-wrap:anywhere}
 .tot-t b{font-family:var(--display);font-weight:800;font-size:clamp(40px,9vw,64px);line-height:1;font-variant-numeric:tabular-nums}
 .tot-logo{width:clamp(32px,7vw,52px);height:clamp(32px,7vw,52px);object-fit:contain;flex:none;margin-right:-6px;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 3px rgba(255,255,255,.7))}
+@media (max-width:520px){.tot-t{gap:8px;padding:8px 10px}.tot-t span{font-size:12px;overflow-wrap:normal;word-break:normal;letter-spacing:.03em}
+  .tot-t.g,.tot-t.i{display:grid;grid-template-rows:auto auto;row-gap:4px;align-content:center}
+  .tot-t.g{grid-template-columns:1fr auto;justify-items:end;text-align:right}.tot-t.i{grid-template-columns:auto 1fr;justify-items:start}
+  .tot-t .tot-logo{width:30px;height:30px;margin:0;grid-row:1}.tot-t span{grid-row:2}.tot-t b{grid-row:1/3}
+  .tot-t.g .tot-logo,.tot-t.g span{grid-column:1}.tot-t.g b{grid-column:2}.tot-t.i .tot-logo,.tot-t.i span{grid-column:2}.tot-t.i b{grid-column:1}}
 .tot-x{display:flex;align-items:center;padding:0 10px;font-family:var(--display);font-weight:800;font-size:28px;background:var(--sb-head)}
 .tot-split{text-align:center;font-size:13px;padding:8px 10px;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
 /* Sieger-Banner */
@@ -399,7 +412,7 @@ hr.sep{border:0;border-top:1px dashed var(--line);margin:4px 0;width:100%}
 </style>
 
 <header class="board" aria-live="polite">
-  <div class="titleband"><div class="tb-in"><span class="tb-rule" aria-hidden="true"></span><h1 class="tb-txt" id="tb-txt">Rydercup 2027 · Samstag, 18.09.2027 · GC Gernsheim, Parkland</h1><span class="tb-rule" aria-hidden="true"></span></div></div>
+  <div class="titleband"><div class="tb-in"><span class="tb-rule" aria-hidden="true"></span><a class="tb-home" href="#stand" data-act="home" title="Zur Startseite (Live-Stand)"><span class="tb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.8V20h4.8v-5.6h3.4V20h4.8V9.8"/></svg></span><span class="tb-vh">Startseite: </span><h1 class="tb-txt" id="tb-txt">Rydercup 2027 · Samstag, 18.09.2027 · GC Gernsheim, Parkland</h1></a><span class="tb-rule" aria-hidden="true"></span></div></div>
   <div class="wrap">
     <div class="tg"><img class="logo" id="logo-g" alt="Logo Team Germany" hidden><span class="tx">Team Germany<small id="b-g-sub">&nbsp;</small></span></div>
     <div class="mid-col"><a class="livebtn" id="livebtn" href="#stand" hidden aria-label="Rydercup läuft – zum Live-Stand"><span class="dot"></span><span id="livetxt">LIVE</span></a>
@@ -1491,6 +1504,9 @@ document.addEventListener("click", e => {
   const sl = e.target.closest(".slot[data-drop]");
   if (sl && !e.target.closest("[data-act]")){ if (S.pick) assignSlot(S.pick, sl.dataset.m, sl.dataset.t, +sl.dataset.j); else toast("Erst einen Spieler aus dem Kader antippen."); return; }
   const b = e.target.closest("[data-act]"); if (!b || b.tagName === "SELECT" || b.tagName === "INPUT") return;
+  // Home: zurück zum Live-Stand des aktuellen Jahres, nach oben
+  if (b.dataset.act === "home"){ e.preventDefault(); S.archYear = null; S.confirmDel = null; S.pick = null;
+    if (location.hash !== "#stand") location.hash = "#stand"; else { render(true); window.scrollTo({top:0, behavior:"smooth"}); } return; }
   const act = b.dataset.act, mid = b.dataset.m, pid = b.dataset.p;
   if (act === "pick" && S.canAdmin){
     const slot = b.closest(".slot[data-drop]");
