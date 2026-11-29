@@ -14,7 +14,9 @@ let html = fs.readFileSync(path.join(root, "rydercup-gernsheim.html"), "utf8");
 const swaps = [
   // claude.ai ergänzt das Seitengerüst selbst; auf dem eigenen Server braucht die Seite es ausdrücklich (sonst 980 px breit auf dem Handy)
   ['<title>Rydercup Gernsheim</title>\n<meta name="claude:viewport-fit-sides" content="cover">',
-   '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#0b1a21">\n<title>Rydercup Gernsheim</title>'],
+   '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#0b1a21">\n<title>Rydercup Gernsheim</title>\n' +
+   '<link rel="icon" href="favicon.ico" sizes="any">\n<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<link rel="manifest" href="manifest.webmanifest">\n' +
+   '<meta name="apple-mobile-web-app-title" content="Rydercup">\n<meta name="application-name" content="Rydercup Gernsheim">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">'],
   ['<script>\n"use strict";', '<script src="rc-runtime.js"></script>\n<script>\n"use strict";'],
   ["zum Scoren bitte bei claude.ai anmelden.", "zum Scoren bitte oben rechts anmelden (oder registrieren)."],
   [" Wichtig: Scorer und Admins brauchen beim Teilen der App mindestens Bearbeitungsrechte („Kann verwenden“), Spieler reicht Ansehen.",

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Rydercup Gernsheim – App-Symbol klein (ohne Schrift): Nachtblau mit Goldkante, Emblem halb Germany (Petrol) / halb International (Grün), Fahne am Pin -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="22%" r="85%">
+      <stop offset="0" stop-color="#2b6880"/>
+      <stop offset=".5" stop-color="#142b36"/>
+      <stop offset="1" stop-color="#08141a"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2c27a"/>
+      <stop offset=".55" stop-color="#b8913a"/>
+      <stop offset="1" stop-color="#8a6b22"/>
+    </linearGradient>
+    <linearGradient id="ger" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f6f89"/>
+      <stop offset="1" stop-color="#1b4253"/>
+    </linearGradient>
+    <linearGradient id="int" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#94c43a"/>
+      <stop offset="1" stop-color="#5f8a1c"/>
+    </linearGradient>
+    <clipPath id="disc"><circle cx="256" cy="218" r="150"/></clipPath>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".45"/></filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="99" fill="none" stroke="url(#gold)" stroke-width="5" opacity=".9"/>
+
+  <g transform="translate(256 256) scale(1.32) translate(-256 -218)">
+  <!-- Emblem -->
+  <g filter="url(#sh)">
+    <g clip-path="url(#disc)">
+      <rect x="100" y="60" width="156" height="320" fill="url(#ger)"/>
+      <rect x="256" y="60" width="160" height="320" fill="url(#int)"/>
+      <!-- Grün / Hügel -->
+      <ellipse cx="256" cy="372" rx="210" ry="80" fill="#0b1a21" opacity=".28"/>
+    </g>
+    <circle cx="256" cy="218" r="150" fill="none" stroke="url(#gold)" stroke-width="14"/>
+  </g>
+
+  <!-- Fahne am Pin -->
+  <g>
+    <ellipse cx="248" cy="318" rx="44" ry="10" fill="#0b1a21" opacity=".45"/>
+    <rect x="243" y="116" width="10" height="204" rx="5" fill="#ffffff"/>
+    <path d="M253 118 L338 146 L253 176 Z" fill="url(#gold)"/>
+    <circle cx="296" cy="309" r="15" fill="#ffffff"/>
+    <circle cx="291" cy="304" r="2.4" fill="#cfd8dc"/><circle cx="299" cy="303" r="2.4" fill="#cfd8dc"/><circle cx="295" cy="311" r="2.4" fill="#cfd8dc"/><circle cx="302" cy="311" r="2.4" fill="#cfd8dc"/>
+  </g>
+
+  </g>
+</svg>

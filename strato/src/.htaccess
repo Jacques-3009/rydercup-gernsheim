@@ -1,6 +1,8 @@
 # Rydercup Gernsheim – Schutz der Server-Dateien
 Options -Indexes
 DirectoryIndex index.html
+AddType application/manifest+json .webmanifest
+AddType image/x-icon .ico
 
 # Zugangsdaten, Bibliothek und Sperrdatei nie ausliefern
 <FilesMatch "^(config\.php|lib\.php|install\.lock|.*\.sqlite|.*\.json)$">
