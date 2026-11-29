@@ -76,7 +76,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .side{border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .side.g{background:var(--ger-soft)} .side.i{background:var(--int-soft)}
 .side h3{font-size:17px;text-transform:uppercase;letter-spacing:.05em}
-.side-h{display:flex;align-items:center;gap:8px}.side-h .sb-logo{width:28px;height:28px}
+.side-h{display:flex;align-items:center;gap:8px}.side-h .sb-logo{width:28px;height:28px}.side-h .h2-logo{width:36px;height:36px}
 .side.g h3{color:var(--ger)} .side.i h3{color:var(--fg)}
 .pl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-size:14px}
 .pl .nm{font-weight:600;overflow-wrap:anywhere}
@@ -1278,7 +1278,7 @@ function viewPlayers(){
         <td class="small muted">${esc(plays)}</td>
         <td>${S.canAdmin ? (del ? `<span class="row"><button class="btn danger" data-act="pdel-yes" data-p="${id}">Löschen</button><button class="btn" data-act="cancel">Nein</button></span>` : `<button class="btn danger" data-act="pdel" data-p="${id}" aria-label="${esc(p.name)} entfernen">✕</button>`) : ""}</td></tr>`;
     }).join("");
-    return `<div class="card"><div class="spread"><h2>${label}</h2><span class="small muted">${ps.length} Spieler</span></div>
+    return `<div class="card"><div class="spread"><h2 class="side-h">${sbLogo(team).replace("sb-logo", "sb-logo h2-logo")}${label}</h2><span class="small muted">${ps.length} Spieler</span></div>
       <div class="tbl"><table class="list"><thead><tr><th>Name</th><th class="n">HCPI</th><th class="n">SVG ber.</th><th class="n">SVG man.</th><th class="n">SVG</th><th class="n">Beitrag €</th><th>Datum Zahlung</th><th>Rolle</th>${S.canAdmin ? "<th>Kontakt</th>" : ""}<th>Einsatz</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="11" class="muted">Noch keine Spieler.</td></tr>`}</tbody>
       <tfoot><tr><td colspan="5" class="small">Beiträge ${label}</td><td class="n"><b>${eur(ps.reduce((s, [, p]) => s + feeOf(p), 0))}</b></td><td class="small">${ps.filter(([, p]) => isPaid(p)).length} von ${ps.filter(([, p]) => feeOf(p) > 0).length} eingegangen</td><td colspan="4"></td></tr></tfoot></table></div>
       </div>`;
