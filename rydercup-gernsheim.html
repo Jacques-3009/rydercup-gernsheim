@@ -239,6 +239,17 @@ nav.tabs a.ad{color:var(--muted)}
 nav.tabs a.golive,nav.tabs a.golive[aria-current="page"]{background:#d7191c;color:#fff;animation:liveblink 1.1s ease-in-out infinite}
 nav.tabs a.golive::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:7px;vertical-align:1px;animation:livedot 1.1s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){nav.tabs a.golive,nav.tabs a.golive::before{animation:none}}
+/* Jahresauswahl im Live-Stand und Archiv-Hinweis */
+.yrs{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.yrs-l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-right:4px}
+.yr{font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.yr small{font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.yr.on{background:var(--sb-head,#142b36);border-color:var(--gold);color:#fff}
+.yr.on small{color:var(--gold)}
+.yr-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ger)}
+.yr-dot.i{background:var(--int)}
+.arch-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 14px;border-radius:10px;border:1px solid var(--gold);background:var(--surface);font-size:14px}
+table.list tr.cur td{background:var(--ger-soft)}
 nav.tabs a.ad[aria-current="page"]{background:var(--gold);color:#1b1b1b}
 .vsw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .vsw .btn{padding:4px 10px;font-size:13px}
@@ -289,6 +300,7 @@ table.list tfoot td{border-top:2px solid var(--line);border-bottom:0}
 .livebtn .dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:livedot 1.1s ease-in-out infinite}
 .livebtn.final{background:#1b1b1b;animation:none}.livebtn.final .dot{display:none}
 .livebtn.static{animation:none;box-shadow:none}
+.livebtn[hidden]{display:none}
 .livebtn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @keyframes liveblink{0%,100%{background:#d7191c}50%{background:#8f0f12}}
 @keyframes livedot{0%,100%{opacity:1}50%{opacity:.15}}
@@ -366,7 +378,7 @@ const DEF_CFG = {title:"Rydercup 2027", date:"2027-09-18", cr:68.9, slope:120, p
 const LS_KEY = "rydercup-gernsheim-v1";
 
 const S = {mode:"loading", db:null, user:null, canWrite:true, canAdmin:true, canScore:true, isOwner:false, uid:null,
-  cfg:{...DEF_CFG}, players:{}, lineup:{}, scores:{}, claims:{}, approvals:{}, profiles:{}, contacts:{}, budget:{}, me:null, role:3,
+  cfg:{...DEF_CFG}, players:{}, lineup:{}, scores:{}, claims:{}, approvals:{}, profiles:{}, contacts:{}, budget:{}, archive:{}, archYear:null, me:null, role:3,
   tab:"stand", pending:false, confirmDel:null};
 
 /* ---------- Rollen: 1 Spieler (ansehen), 2 Scorer (Ergebnisse eintragen), 3 Admin (Spieler, Aufstellung, Einstellungen) ----------
@@ -551,7 +563,7 @@ function names(ids){ return ids.map(id => S.players[id]?.name).filter(Boolean).j
 /* ---------- Persistence ---------- */
 const queues = {};
 function serial(key, fn){ const p = (queues[key] || Promise.resolve()).then(fn).catch(e => { console.error(e); toast(e && e.code === "invalid_argument" ? "Keine Schreibrechte für diese Änderung." : "Speichern fehlgeschlagen – bitte erneut versuchen."); }); queues[key] = p; return p; }
-function saveLocal(){ if (S.mode === "live") return; try{ localStorage.setItem(LS_KEY, JSON.stringify({cfg:S.cfg, players:S.players, lineup:S.lineup, scores:S.scores, contacts:S.contacts, budget:S.budget})); }catch(e){} }
+function saveLocal(){ if (S.mode === "live") return; try{ localStorage.setItem(LS_KEY, JSON.stringify({cfg:S.cfg, players:S.players, lineup:S.lineup, scores:S.scores, contacts:S.contacts, budget:S.budget, archive:S.archive})); }catch(e){} }
 const plain = o => JSON.parse(JSON.stringify(o));
 function writeDoc(coll, id, data){
   if (S.mode !== "live"){ saveLocal(); return; }
@@ -564,7 +576,7 @@ async function start(){
   try{ if (window.claude && typeof window.claude.use === "function") [db, user, S.assets] = await Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("assets")]); }catch(e){}
   if (!db){
     S.mode = "local";
-    try{ const d = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (d){ S.cfg = {...DEF_CFG, ...(d.cfg || {})}; S.players = d.players || {}; S.lineup = d.lineup || {}; S.scores = d.scores || {}; S.contacts = d.contacts || {}; S.budget = d.budget || {}; } }catch(e){}
+    try{ const d = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (d){ S.cfg = {...DEF_CFG, ...(d.cfg || {})}; S.players = d.players || {}; S.lineup = d.lineup || {}; S.scores = d.scores || {}; S.contacts = d.contacts || {}; S.budget = d.budget || {}; S.archive = d.archive || {}; } }catch(e){}
     loadView(); recomputeRole(); render(); return;
   }
   S.db = db; S.user = user; S.mode = "live";
@@ -579,15 +591,67 @@ async function start(){
   const settle = k => { seen[k] = true; if (seen.players && seen.claims) S.loaded = true; if (seen.cfg && seen.players && seen.lineup && seen.scores && seen.claims){ seen.ok = true; S.stale = false; clearTimeout(timer); } };
   const fail = e => { console.error(e); if (e && e.code === "revoked") S.canWrite = false; clearTimeout(timer); recomputeRole(); render(); };
   db.doc("config/main").onSnapshot(s => { S.cfg = {...DEF_CFG, ...(s.exists ? plain(s.data()) : {})}; if (!s.metadata.fromCache) settle("cfg"); render(); }, fail);
-  for (const [coll, key] of [["players","players"],["lineup","lineup"],["scores","scores"],["claims","claims"],["roles","approvals"]]){
-    db.collection(coll).onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = plain(d.data()); }); S[key] = o; if (!s.metadata.fromCache) settle(key); recomputeRole(); render(); if (key === "claims") loadProfiles(); }, coll === "roles" ? () => {} : fail);
+  for (const [coll, key] of [["players","players"],["lineup","lineup"],["scores","scores"],["claims","claims"],["roles","approvals"],["archive","archive"]]){
+    db.collection(coll).onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = plain(d.data()); }); S[key] = o; if (!s.metadata.fromCache) settle(key); recomputeRole(); render(); if (key === "claims") loadProfiles(); }, coll === "roles" || coll === "archive" ? () => {} : fail);
   }
 }
 
+/* ---------- Archiv: abgeschlossene Rydercups (archive/y<Jahr>) ----------
+   Jeder Eintrag enthält Einstellungen, Kader (mit damaliger HCPI und SVG), Aufstellungen und Ergebnisse dieses Jahres.
+   Im Live-Stand lässt sich ein Archivjahr auswählen: dann zeigt die App dieses Jahr schreibgeschützt an. */
+const yearOf = d => String(d || "").slice(0, 4);
+function archiveList(){ return Object.entries(S.archive || {}).filter(([, a]) => a && a.year).map(([id, a]) => ({id, ...a})).sort((a, b) => b.year - a.year); }
+const archView = () => S.tab === "stand" && S.archYear && S.archive[S.archYear] ? S.archive[S.archYear] : null;
+// Rendert fn mit den Daten des gewählten Archivjahres (falls eines gewählt ist) und stellt danach den aktuellen Stand wieder her
+function withArchive(fn){
+  const A = archView();
+  S.curYear = yearOf(S.cfg.date); S.curLive = isLive() && totals().open > 0;
+  if (!A){ S.arch = null; fn(); return; }
+  const saved = {cfg:S.cfg, players:S.players, lineup:S.lineup, scores:S.scores, canScore:S.canScore, canAdmin:S.canAdmin};
+  S.cfg = {...DEF_CFG, ...(A.cfg || {}), title:A.title, date:A.date, live:null}; S.players = A.players || {}; S.lineup = A.lineup || {}; S.scores = A.scores || {};
+  S.canScore = false; S.canAdmin = false; S.arch = A;
+  try{ fn(); } finally { Object.assign(S, saved); S.arch = null; }
+}
+function cupResult(){ const t = totals(), w = cupWinner(t); return {g:t.g, i:t.i, open:t.open, total:t.total, winner:w ? w[0] : null, tie:!!(w && w.endsWith("tie"))}; }
+function buildArchive(year, date, title){
+  const played = new Set(); for (const m of matchList()){ const l = lineupOf(m.id); [...l.g, ...l.i].filter(Boolean).forEach(id => played.add(id)); }
+  const players = {};
+  for (const [id, p] of Object.entries(S.players)) players[id] = {name:p.name, first:p.first || "", last:p.last || "", team:p.team, hcpi:p.hcpi ?? null, svg:svgOf(p), played:played.has(id)};
+  const cfg = {};
+  for (const k of ["amStart","pmStart","step","flights","times","cr","slope","par","maxSvg","logo_g","logo_i","holder"]) if (S.cfg[k] !== undefined) cfg[k] = S.cfg[k];
+  return plain({year:+year, title, date, cfg, players, lineup:S.lineup, scores:S.scores, result:cupResult(), at:Date.now()});
+}
+// gleicher Wochentag im Folgejahr (52 Wochen später), z. B. Sa 19.09.2026 → Sa 18.09.2027
+function nextEventDate(iso){ const d = new Date((iso || todayIso()) + "T12:00:00"); if (isNaN(d)) return ""; d.setDate(d.getDate() + 364); return d.toISOString().slice(0, 10); }
+function closeVals(){
+  const f = S.closeForm || {};
+  const d = f.d ?? S.cfg.date ?? "", y = yearOf(d);
+  const nd = f.nd ?? nextEventDate(d), ny = yearOf(nd);
+  return {d, y, t:f.t ?? ("Rydercup " + y), nd, nt:f.nt ?? ("Rydercup " + ny)};
+}
+const teamName = t => t === "i" ? "Team International" : "Team Germany";
+// Jahresauswahl (oben im Live-Stand) und Liste der bisherigen Rydercups
+function yearBar(){
+  const list = archiveList(); if (!list.length) return "";
+  const cur = S.curYear, sel = S.arch ? "y" + S.arch.year : "";
+  const btn = (id, label, extra) => `<button type="button" class="yr ${sel === id ? "on" : ""}" data-act="year" data-y="${esc(id)}" aria-pressed="${sel === id}">${label}${extra || ""}</button>`;
+  return `<nav class="yrs" aria-label="Rydercup-Jahr wählen"><span class="yrs-l">Rydercup</span>
+    ${btn("", esc(cur), ` <small>${S.curLive ? "live" : "aktuell"}</small>`)}${list.map(a => btn(a.id, esc(String(a.year)), a.result && a.result.winner ? ` <i class="yr-dot ${a.result.winner}" title="Sieger: ${teamName(a.result.winner)}"></i>` : "")).join("")}</nav>`;
+}
+function historyCard(){
+  const list = archiveList(); if (!list.length) return "";
+  const rows = list.map(a => { const r = a.result || {}, w = r.winner;
+    return `<tr class="${S.arch && S.arch.year === a.year ? "cur" : ""}"><td><b>${esc(String(a.year))}</b></td><td>${esc(fmtDate(a.date))}</td>
+      <td>${w ? `<span class="chip ${w}">${teamName(w)}${r.tie ? " (Stechen)" : ""}</span>` : `<span class="muted">offen</span>`}</td>
+      <td class="n"><b>${fmtPts(r.g || 0)} : ${fmtPts(r.i || 0)}</b></td>
+      <td><button class="btn small" data-act="year" data-y="${esc(a.id)}">Ansehen</button></td></tr>`; }).join("");
+  return `<div class="card"><h2>Bisherige Rydercups</h2><div class="tbl"><table class="list"><thead><tr><th>Jahr</th><th>Datum</th><th>Sieger</th><th class="n">Ergebnis</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
 /* ---------- Rendering ---------- */
-function render(){
+function render(force){
   const ae = document.activeElement;
-  if (ae && ae.closest && ae.closest("#app") && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)){ S.pending = true; renderBoard(); return; }
+  if (!force && ae && ae.closest && ae.closest("#app") && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)){ S.pending = true; withArchive(renderBoard); return; }
   S.pending = false;
   const h = (location.hash || "#stand").slice(1);
   const ownerAdmin = S.isOwner && !previewing();
@@ -604,13 +668,15 @@ function render(){
   renderViewSwitch();
   const np = ownerAdmin ? pendingApprovals().length : 0; rl.textContent = "Rollen" + (np ? " (" + np + ")" : "");
   document.querySelectorAll("#tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + S.tab ? "page" : "false"));
-  renderBoard();
   const app = document.getElementById("app");
   const y = window.scrollY;
-  app.innerHTML = (S.stale ? `<div class="card small muted">Die gemeinsamen Daten sind gerade nicht erreichbar. Angezeigt wird der letzte bekannte Stand.</div>` : "")
-    + (S.mode === "local" ? `<div class="card small muted">Lokaler Modus: Eingaben werden nur in diesem Browser gespeichert.</div>` : "")
-    + whoBar()
-    + ({stand:viewStand, vormittag:() => viewSession("vierer"), nachmittag:() => viewSession("einzel"), scoring:viewScoring, spieler:viewPlayers, budget:viewBudget, einstellungen:viewSettings, rollen:viewRoles}[S.tab])();
+  withArchive(() => {
+    renderBoard();
+    app.innerHTML = (S.stale ? `<div class="card small muted">Die gemeinsamen Daten sind gerade nicht erreichbar. Angezeigt wird der letzte bekannte Stand.</div>` : "")
+      + (S.mode === "local" ? `<div class="card small muted">Lokaler Modus: Eingaben werden nur in diesem Browser gespeichert.</div>` : "")
+      + (S.arch ? "" : whoBar())
+      + ({stand:viewStand, vormittag:() => viewSession("vierer"), nachmittag:() => viewSession("einzel"), scoring:viewScoring, spieler:viewPlayers, budget:viewBudget, einstellungen:viewSettings, rollen:viewRoles}[S.tab])();
+  });
   window.scrollTo(0, y);
   addTopScrollbars();
 }
@@ -713,7 +779,7 @@ function renderBoard(){
   const lb = document.getElementById("livebtn"), done = !t.open;
   lb.hidden = !isLive() && !(S.cfg.live && S.cfg.live.at && done);
   lb.classList.toggle("final", done); document.getElementById("livetxt").textContent = done ? "FINAL" : "LIVE";
-  document.getElementById("tab-stand").classList.toggle("golive", isLive() && !done);
+  document.getElementById("tab-stand").classList.toggle("golive", !!S.curLive);
   for (const t of ["g","i"]){ const img = document.getElementById("logo-" + t), id = S.cfg["logo_" + t];
     const ok = typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id); img.hidden = !ok; if (ok && img.getAttribute("src") !== "/_blob/" + id) img.src = "/_blob/" + id; }
 }
@@ -781,9 +847,11 @@ function viewStand(){
     <div class="tot-h">Gesamtstand Rydercup ${esc(String(S.cfg.date || "").slice(0, 4))}</div>
     <div class="tot-row"><div class="tot-t g"><span>Team Germany</span><b>${fmtPts(t.g)}</b></div><div class="tot-x">:</div><div class="tot-t i"><b>${fmtPts(t.i)}</b><span>Team International</span></div></div>
     <div class="tot-split">Vormittag ${fmtPts(am.g)} : ${fmtPts(am.i)} · Nachmittag ${fmtPts(pm.g)} : ${fmtPts(pm.i)}${am.live + pm.live ? ` · Hochrechnung ${fmtPts(t.pg)} : ${fmtPts(t.pi)}` : ""}</div></section>`;
-  return `${winner}${total}
+  const note = S.arch ? `<div class="arch-note" role="status"><span>📜 <b>Archiv:</b> ${esc(S.arch.title || "Rydercup " + S.arch.year)} vom ${esc(fmtDate(S.arch.date))} – Aufstellungen und Ergebnisse wie gespielt.</span><button class="btn small" data-act="year" data-y="">Zurück zum Rydercup ${esc(S.curYear)}</button></div>` : "";
+  return `${yearBar()}${note}${winner}${total}
     <div class="sb-grid">${boards}</div>
-    <p class="small muted">Sieg 1 Punkt, geteiltes Match ½ Punkt. Germany braucht ${needOf("g")}, International ${needOf("i")} Punkte – bei ${t.total / 2}:${t.total / 2} gewinnt im Stechen der Vorjahressieger (${holder}). Mitte: Startzeit, gespieltes Loch oder F (beendet).</p>`;
+    <p class="small muted">Sieg 1 Punkt, geteiltes Match ½ Punkt. Germany braucht ${needOf("g")}, International ${needOf("i")} Punkte – bei ${t.total / 2}:${t.total / 2} gewinnt im Stechen der Vorjahressieger (${holder}). Mitte: Startzeit, gespieltes Loch oder F (beendet).</p>
+    ${historyCard()}`;
 }
 
 function playerOptions(team, sel, kind, mid, slotIdx){
@@ -1153,6 +1221,25 @@ function liveCard(){
     <p class="small muted">Mit dem Start erscheint in der Kopfzeile für alle ein blinkender LIVE-Button, und die eingeteilten Scorer können ihre Flights eintragen. Vorher prüfen:</p>${checks}
     <div><button class="btn primary big" data-act="live-start">▶ Rydercup starten</button></div></div>`;
 }
+function closeCard(){
+  const v = closeVals(), r = cupResult(), key = "y" + v.y, exists = !!S.archive[key];
+  const holderNew = r.winner || S.cfg.holder || "g";
+  const inp = (k, label, val, type, w) => `<label class="f" for="close-${k}">${label}<input id="close-${k}" data-act="closef" data-k="${k}" type="${type}" value="${esc(val)}" style="width:${w}px"></label>`;
+  const res = r.winner ? `<b>${teamName(r.winner)}</b> gewinnt ${fmtPts(r.g)} : ${fmtPts(r.i)}${r.tie ? " im Stechen" : ""}`
+    : `noch kein Sieger (Stand ${fmtPts(r.g)} : ${fmtPts(r.i)}, ${r.open} von ${r.total} Matches offen)`;
+  const confirm = S.confirmDel === "close"
+    ? `<span class="row"><span><b>Wirklich abschließen?</b> ${esc(v.t)} wird archiviert${exists ? " (der vorhandene Archiv-Eintrag " + esc(v.y) + " wird ersetzt)" : ""}, danach werden alle Aufstellungen und Ergebnisse für ${esc(v.nt)} geleert.</span>
+       <button class="btn danger" data-act="close-yes">Ja, archivieren und ${esc(v.nt)} anlegen</button><button class="btn" data-act="cancel">Abbrechen</button></span>`
+    : `<button class="btn primary" data-act="close">Rydercup ${esc(v.y)} abschließen und ${esc(v.nt)} anlegen</button>`;
+  return `<div class="card"><h2>Rydercup abschließen &amp; neues Jahr anlegen</h2>
+    <p class="small muted">Speichert den aktuellen Rydercup mit Kader, Aufstellungen und Ergebnissen dauerhaft im Archiv. Im Live-Stand lässt er sich dann jederzeit über die Jahresauswahl ansehen. Danach wird der nächste Rydercup angelegt: <b>ohne Spielpaarungen und Ergebnisse</b>, die beiden <b>Kader bleiben</b> erhalten. Spieler kannst du anschließend im Reiter Kader ergänzen, tauschen oder entfernen.</p>
+    <div class="row"><span class="small" style="align-self:center;min-width:110px"><b>Archivieren als</b></span>
+      ${inp("d", "Datum des Rydercup", v.d, "date", 160)}${inp("t", "Bezeichnung", v.t, "text", 200)}</div>
+    <div class="row"><span class="small" style="align-self:center;min-width:110px"><b>Neuer Rydercup</b></span>
+      ${inp("nd", "Datum", v.nd, "date", 160)}${inp("nt", "Bezeichnung", v.nt, "text", 200)}</div>
+    <div class="give">Ergebnis ${esc(v.y)}: ${res} · Titelverteidiger ${esc(yearOf(v.nd))}: <b>${teamName(holderNew)}</b> (gewinnt bei Gleichstand im Stechen)${exists ? ` · <span style="color:var(--danger)">Für ${esc(v.y)} gibt es schon einen Archiv-Eintrag – er wird ersetzt.</span>` : ""}</div>
+    <div>${confirm}</div></div>`;
+}
 function viewSettings(){
   const c = S.cfg, dis = S.canAdmin ? "" : "disabled";
   const f = (id, label, val, type="text", extra="") => `<label class="f" for="${id}">${label}<input id="${id}" data-act="cfg" data-k="${id.replace("cfg-","")}" type="${type}" value="${esc(val ?? "")}" ${dis} ${extra}></label>`;
@@ -1182,6 +1269,7 @@ function viewSettings(){
     <div class="card"><h2>Scorekarte Parkland-Platz</h2><div class="sc"><table class="holes"><thead><tr><th>Loch</th>${PAR.map((_, k) => `<th>${k+1}</th>`).join("")}</tr></thead><tbody>
       <tr class="par"><td>Par</td>${PAR.map(p => `<td>${p}</td>`).join("")}</tr>
       <tr class="si"><td>Hcp</td>${SI.map(p => `<td>${p}</td>`).join("")}</tr></tbody></table></div></div>
+    ${S.canAdmin ? closeCard() : ""}
     ${S.canAdmin ? `<div class="card"><h2>Neuer Spieltag</h2><p class="small muted">Löscht alle Aufstellungen und Ergebnisse. Spieler und Einstellungen bleiben erhalten.</p><div>${S.confirmDel === "all"
       ? `<span class="row"><span>Wirklich alle Aufstellungen und Ergebnisse löschen?</span><button class="btn danger" data-act="wipe-yes">Ja, alles zurücksetzen</button><button class="btn" data-act="cancel">Abbrechen</button></span>`
       : `<button class="btn danger" data-act="wipe">Aufstellungen und Ergebnisse zurücksetzen</button>`}</div></div>` : ""}`;
@@ -1245,10 +1333,34 @@ document.addEventListener("click", e => {
     S.lineup = {}; S.scores = {}; S.confirmDel = null; S.cfg = {...S.cfg, live:null}; saveCfg(); saveLocal(); render(); toast("Spieltag zurückgesetzt."); return;
   }
   if (act === "cancel"){ S.confirmDel = null; render(); return; }
+  if (act === "year"){ S.archYear = b.dataset.y || null; if (S.tab !== "stand") location.hash = "#stand"; render(); window.scrollTo(0, 0); return; }
+  if (act === "close"){ const v = closeVals();
+    if (!/^\d{4}$/.test(v.y) || !/^\d{4}-\d{2}-\d{2}$/.test(v.nd) || v.nd <= v.d){ toast("Bitte gültige Daten eingeben – der neue Rydercup muss nach dem abgeschlossenen liegen."); return; }
+    S.confirmDel = "close"; render(); return; }
+  if (act === "close-yes" && S.canAdmin){ closeYear(); return; }
 });
+// Rydercup abschließen: aktuelles Jahr ins Archiv, dann neues Jahr ohne Spielpaarungen anlegen (Kader bleibt)
+async function closeYear(){
+  const v = closeVals(), key = "y" + v.y;
+  const arch = buildArchive(v.y, v.d, v.t), holder = arch.result.winner || S.cfg.holder || "g";
+  S.confirmDel = null;
+  // erst das Archiv sicher speichern – nur wenn das klappt, werden Aufstellungen und Ergebnisse gelöscht
+  try{ if (S.mode === "live") await S.db.doc("archive/" + key).set(arch); }
+  catch(e){ console.error(e); toast(e && e.code === "invalid_argument" ? "Keine Schreibrechte für das Archiv." : "Archivieren fehlgeschlagen – nichts wurde gelöscht."); render(); return; }
+  S.archive = {...S.archive, [key]:arch};
+  for (const id of Object.keys(S.lineup)) writeDoc("lineup", id, null);
+  for (const id of Object.keys(S.scores)) writeDoc("scores", id, null);
+  S.lineup = {}; S.scores = {};
+  // Zahlungsdaten gehören zum alten Jahr: Beiträge bleiben, das Zahlungsdatum steht wieder auf dem neuen Spieltag
+  for (const [id, p] of Object.entries(S.players)) if (p.paid){ const q = {...p}; delete q.paid; S.players[id] = q; writeDoc("players", id, q); }
+  S.cfg = {...S.cfg, title:v.nt, date:v.nd, holder, live:null, times:{}}; saveCfg(); saveLocal();
+  S.closeForm = null; S.archYear = null; render();
+  toast(`${v.t} archiviert – ${v.nt} ist angelegt. Titelverteidiger: ${teamName(holder)}.`);
+}
 document.addEventListener("change", e => {
   const el = e.target, act = el.dataset && el.dataset.act; if (!act) return;
   const mid = el.dataset.m, pid = el.dataset.p;
+  if (act === "closef"){ S.closeForm = {...(S.closeForm || {}), [el.dataset.k]:el.value.trim()}; if (el.dataset.k === "d"){ delete S.closeForm.nd; delete S.closeForm.t; delete S.closeForm.nt; } if (el.dataset.k === "nd") delete S.closeForm.nt; S.confirmDel = null; el.blur(); render(true); return; }
   // Kader: Beitrag (€) und Zahlungsdatum je Spieler – Admins
   if (act === "pfee" || act === "ppaid"){
     if (!S.canAdmin) return;

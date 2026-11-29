@@ -3,8 +3,8 @@
    Läuft auf PHP 7.4+ mit MySQL 8 (Strato Webspace). Zum lokalen Testen auch mit SQLite. */
 declare(strict_types=1);
 
-const RC_COLLS = ['config', 'players', 'lineup', 'scores', 'claims', 'roles', 'contacts', 'budget'];
-const RC_PUBLIC_READ = ['config', 'players', 'lineup', 'scores', 'claims', 'roles'];
+const RC_COLLS = ['config', 'players', 'lineup', 'scores', 'claims', 'roles', 'contacts', 'budget', 'archive'];
+const RC_PUBLIC_READ = ['config', 'players', 'lineup', 'scores', 'claims', 'roles', 'archive'];
 const RC_MAX_DOC = 262144;          // 256 KB je Datensatz
 const RC_MAX_ASSET = 3145728;       // 3 MB je Logo
 
@@ -132,7 +132,7 @@ function rc_can_write(int $role, ?array $u, string $coll, string $id, ?PDO $pdo 
   if (!$u) return false;
   $owner = !empty($u['is_owner']);
   switch ($coll) {
-    case 'config': case 'players': case 'lineup': case 'contacts': return $role >= 3;
+    case 'config': case 'players': case 'lineup': case 'contacts': case 'archive': return $role >= 3;
     case 'scores':
       if ($role >= 3) return true;
       if ($role < 2 || !$pdo) return false;

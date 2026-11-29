@@ -1,13 +1,15 @@
 // Baut die Strato-Version der Rydercup-App:  node strato/build.js
-// Ergebnis: strato/dist/rydercup/ (Dateien für den Webspace) und strato/Rydercup-Strato.zip
+// Ergebnis: strato/upload/ (Dateien für den Webspace, per FTP in den App-Ordner)
 // Optional: strato/install-defaults.json ({"DB_HOST": "...", "DB_NAME": "...", "DB_USER": "..."}) füllt das
 // Installationsformular vor. Diese Datei und die Ausgaben werden nicht ins Git-Repository übernommen.
 "use strict";
 const fs = require("fs"), path = require("path");
-const root = path.resolve(__dirname, ".."), src = path.join(__dirname, "src"), out = path.join(__dirname, "dist", "rydercup");
+// optional: anderer Ausgabeordner als erstes Argument (z. B. zum Testen)
+const root = path.resolve(__dirname, ".."), src = path.join(__dirname, "src"), out = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, "upload");
 
-fs.rmSync(path.join(__dirname, "dist"), {recursive: true, force: true});
+// Ausgabeordner nicht löschen (auf dem Netzlaufwerk ist er oft in FileZilla/Explorer geöffnet), nur seine Dateien ersetzen
 fs.mkdirSync(out, {recursive: true});
+for (const f of fs.readdirSync(out)) fs.rmSync(path.join(out, f), {recursive: true, force: true});
 
 // 1) App-Seite aus der claude.ai-Version ableiten
 let html = fs.readFileSync(path.join(root, "rydercup-gernsheim.html"), "utf8");

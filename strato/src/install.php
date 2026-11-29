@@ -52,7 +52,7 @@ if (!$installed && $_SERVER['REQUEST_METHOD'] === 'POST') {
       $counts = [];
       if ($import) {
         // Konto-Zuordnungen (claims/roles) gehören zu den alten claude.ai-Konten und werden nicht übernommen
-        foreach (['config', 'players', 'lineup', 'scores', 'contacts', 'budget'] as $c) {
+        foreach (['config', 'players', 'lineup', 'scores', 'contacts', 'budget', 'archive'] as $c) {
           foreach ((array)($import->data->{$c} ?? []) as $id => $doc) {
             if (!is_object($doc) || !rc_valid_id((string)$id)) continue;
             rc_write($pdo, $P, $c, (string)$id, $doc); $counts[$c] = ($counts[$c] ?? 0) + 1;

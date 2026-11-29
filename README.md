@@ -1,4 +1,4 @@
-# Rydercup Gernsheim
+﻿# Rydercup Gernsheim
 
 App für den jährlichen Rydercup im GC Gernsheim (Parkland-Platz): **Team Germany gegen Team International**.
 
@@ -34,15 +34,15 @@ Die gleiche App läuft auch ohne claude.ai auf einem eigenen Webspace. Dabei ers
 | `strato/src/install.php` | Einmaliger Installer: Tabellen, `config.php`, Haupt-Admin, Datenübernahme |
 | `strato/src/blob.php` | Liefert die hochgeladenen Logos aus |
 | `strato/src/rc-runtime.js` | Ersetzt die claude.ai-Laufzeit und enthält die Anmelde-Leiste |
-| `strato/build.js` | Baut `strato/dist/rydercup/` aus `rydercup-gernsheim.html` und `strato/src/` |
+| `strato/build.js` | Baut `strato/upload/` aus `rydercup-gernsheim.html` und `strato/src/` |
 | `strato/anleitung-strato.html` | Installationsanleitung (PDF: `strato/Rydercup-Installation-Strato.pdf`) |
 
-Paket bauen: `node strato/build.js`, danach den Ordner `strato/dist/rydercup` hochladen (siehe Anleitung).
+Paket bauen: `node strato/build.js`, danach den Inhalt von `strato/upload` hochladen (siehe Anleitung).
 
 Nicht im Repository (siehe `.gitignore`):
 - `strato/install-defaults.json`: Vorbelegung des Installers
 - `strato/rydercup-daten.json`: Datenexport mit Kontaktdaten
-- `strato/dist/`, `strato/*.zip`: erzeugte Dateien
+- `strato/upload/`, `strato/dist/`, `strato/*.zip`: erzeugte Dateien
 
 ## PDFs neu erzeugen
 
