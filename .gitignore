@@ -13,3 +13,6 @@ config.php
 strato/rydercup/
 strato/upload/
 strato/test-zugang.txt
+
+# Archiv-Dateien früherer Rydercups (enthalten Spielernamen)
+archiv-import/

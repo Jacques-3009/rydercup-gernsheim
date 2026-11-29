@@ -709,14 +709,43 @@ function yearBar(){
   return `<nav class="yrs" aria-label="Rydercup-Jahr wählen"><span class="yrs-l">Rydercup</span>
     ${btn("", esc(cur), ` <small>${S.curLive ? "live" : "aktuell"}</small>`)}${list.map(a => btn(a.id, esc(String(a.year)), a.result && a.result.winner ? ` <i class="yr-dot ${a.result.winner}" title="Sieger: ${teamName(a.result.winner)}"></i>` : "")).join("")}</nav>`;
 }
+// Früheres Jahr importieren (nur Admins): JSON-Datei im Archiv-Format {year, title, date, cfg, players, lineup, scores}.
+// Das Ergebnis wird aus den Matches neu berechnet; Ergebnisse stehen als scores[<Match>].manual = {w:"g"|"i"|"h", txt:"3&2"}.
+function archImportParse(txt){
+  let a; try{ a = JSON.parse(txt); }catch(e){ throw "Die Datei ist keine gültige Rydercup-Datei."; }
+  const y = +(a && a.year);
+  if (!(y >= 1950 && y <= 2100)) throw "In der Datei fehlt ein gültiges Jahr.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date || "")) throw "In der Datei fehlt das Datum (JJJJ-MM-TT).";
+  const obj = v => v && typeof v === "object" && !Array.isArray(v);
+  if (!obj(a.players) || !obj(a.lineup) || !obj(a.scores)) throw "In der Datei fehlen Spieler, Aufstellungen oder Ergebnisse.";
+  const cfg = obj(a.cfg) ? {...a.cfg} : {};
+  const saved = {cfg:S.cfg, players:S.players, lineup:S.lineup, scores:S.scores};
+  let result;
+  try{ S.cfg = {...DEF_CFG, ...cfg}; S.players = a.players; S.lineup = a.lineup; S.scores = a.scores; result = cupResult(); }
+  finally { Object.assign(S, saved); }
+  return plain({year:y, title:String(a.title || "Rydercup " + y).slice(0, 80), date:a.date, cfg, players:a.players, lineup:a.lineup, scores:a.scores, result, at:Date.now()});
+}
+async function archImportSave(arch){
+  const key = "y" + arch.year;
+  try{ if (S.mode === "live") await S.db.doc("archive/" + key).set(arch); }
+  catch(e){ console.error(e); toast("Import fehlgeschlagen – nur Admins mit Bearbeitungsrechten können importieren."); return; }
+  S.archive = {...S.archive, [key]:arch}; S.archImp = null; saveLocal(); S.archYear = key; render(); window.scrollTo(0, 0);
+  const r = arch.result || {};
+  toast(`${arch.title} importiert – ${r.winner ? teamName(r.winner) + " gewinnt " : ""}${fmtPts(r.g || 0)} : ${fmtPts(r.i || 0)}.`);
+}
 function historyCard(){
-  const list = archiveList(); if (!list.length) return "";
+  const list = archiveList(), adm = !!S.canAdmin;
+  if (!list.length && !adm) return "";
+  const imp = !adm ? "" : S.archImp
+    ? `<div class="row" style="margin-top:10px"><span><b>${esc(S.archImp.title)}</b> ist schon im Archiv. Durch die importierte Datei ersetzen?</span><button class="btn danger" data-act="archimp-yes">Ersetzen</button><button class="btn" data-act="archimp-no">Abbrechen</button></div>`
+    : `<div class="row" style="margin-top:10px"><label class="btn" for="arch-imp">Früheres Jahr importieren</label><input type="file" id="arch-imp" data-act="archimp" accept=".json,application/json" hidden><span class="small muted">Rydercup-Datei (.json) eines früheren Jahres ins Archiv übernehmen.</span></div>`;
+  if (!list.length) return `<div class="card"><h2>Bisherige Rydercups</h2>${imp}</div>`;
   const rows = list.map(a => { const r = a.result || {}, w = r.winner;
     return `<tr class="${S.arch && S.arch.year === a.year ? "cur" : ""}"><td><b>${esc(String(a.year))}</b></td><td>${esc(fmtDate(a.date))}</td>
       <td>${w ? `<span class="chip ${w}">${teamName(w)}${r.tie ? " (Stechen)" : ""}</span>` : `<span class="muted">offen</span>`}</td>
       <td class="n"><b>${fmtPts(r.g || 0)} : ${fmtPts(r.i || 0)}</b></td>
       <td><button class="btn small" data-act="year" data-y="${esc(a.id)}">Ansehen</button></td></tr>`; }).join("");
-  return `<div class="card"><h2>Bisherige Rydercups</h2><div class="tbl"><table class="list"><thead><tr><th>Jahr</th><th>Datum</th><th>Sieger</th><th class="n">Ergebnis</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  return `<div class="card"><h2>Bisherige Rydercups</h2><div class="tbl"><table class="list"><thead><tr><th>Jahr</th><th>Datum</th><th>Sieger</th><th class="n">Ergebnis</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${imp}</div>`;
 }
 
 /* ---------- Bildergalerie (photos/<id>) ----------
@@ -1576,6 +1605,8 @@ document.addEventListener("click", e => {
     if (!/^\d{4}$/.test(v.y) || !/^\d{4}-\d{2}-\d{2}$/.test(v.nd) || v.nd <= v.d){ toast("Bitte gültige Daten eingeben – der neue Rydercup muss nach dem abgeschlossenen liegen."); return; }
     S.confirmDel = "close"; render(); return; }
   if (act === "close-yes" && S.canAdmin){ closeYear(); return; }
+  if (act === "archimp-yes" && S.canAdmin && S.archImp){ archImportSave(S.archImp); return; }
+  if (act === "archimp-no"){ S.archImp = null; render(); return; }
 });
 // Rydercup abschließen: aktuelles Jahr ins Archiv, dann neues Jahr ohne Spielpaarungen anlegen (Kader bleibt)
 async function closeYear(){
@@ -1599,6 +1630,9 @@ document.addEventListener("change", e => {
   const el = e.target, act = el.dataset && el.dataset.act; if (!act) return;
   const mid = el.dataset.m, pid = el.dataset.p;
   if (act === "galup"){ const fs = [...(el.files || [])]; el.value = ""; galUpload(fs, el.dataset.y); return; }
+  if (act === "archimp"){ const f = el.files && el.files[0]; el.value = ""; if (!f || !S.canAdmin) return;
+    f.text().then(t => { const a = archImportParse(t); if (S.archive && S.archive["y" + a.year]){ S.archImp = a; render(); } else archImportSave(a); })
+      .catch(err => toast(typeof err === "string" ? err : "Die Datei konnte nicht gelesen werden.")); return; }
   if (act === "galcap"){ const p = S.photos[el.dataset.id]; if (!galCanEdit(p)) return; const cap = el.value.trim().slice(0, 140);
     if (cap !== (p.cap || "")){ const doc = {...p, cap}; S.photos = {...S.photos, [el.dataset.id]:doc}; writeDoc("photos", el.dataset.id, doc); toast("Bildunterschrift gespeichert."); }
     el.blur(); render(); return; }
