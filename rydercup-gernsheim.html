@@ -341,6 +341,25 @@ hr.sep{border:0;border-top:1px dashed var(--line);margin:4px 0;width:100%}
 .board .tg{display:flex;align-items:center;gap:10px} .board .ti{justify-content:flex-end}
 .board .tg .tx{display:flex;flex-direction:column}
 /* Bildergalerie */
+.gy-new{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:12px;border:1px dashed var(--gold);border-radius:10px}
+.gy-new label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.gy-new input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:130px}
+/* Laufband */
+.reel{overflow:hidden;border-radius:10px;background:var(--sb-head);padding:8px 0;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.reel-track{display:flex;gap:8px;width:max-content;animation:reel linear infinite}
+.reel:hover .reel-track,.reel:active .reel-track{animation-play-state:paused}
+@keyframes reel{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 4px))}}
+.reel-it{border:0;padding:0;margin:0;background:none;cursor:zoom-in;height:150px;flex:none;border-radius:6px;overflow:hidden}
+.reel-it img{height:100%;width:auto;display:block}
+@media (max-width:520px){.reel-it{height:110px}}
+@media (prefers-reduced-motion:reduce){.reel{overflow-x:auto}.reel-track{animation:none}}
+/* Filmstreifen in der Großansicht */
+.lb-strip{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:thin}
+.lb-strip button{flex:none;width:64px;height:48px;border:2px solid transparent;border-radius:6px;padding:0;overflow:hidden;background:#000;cursor:pointer;opacity:.55}
+.lb-strip button.on{border-color:var(--gold);opacity:1}
+.lb-strip button:hover{opacity:1}
+.lb-strip img{width:100%;height:100%;object-fit:cover;display:block}
+.lb-b.play{border-color:var(--gold);color:var(--gold)}
 .gal-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .gal-y{font-family:var(--display);font-size:20px;margin:6px 0 0;display:flex;align-items:baseline;gap:8px}
 .gal-y small{font-family:var(--body);font-size:13px;color:var(--muted);font-weight:600}
@@ -683,34 +702,56 @@ function historyCard(){
 }
 
 /* ---------- Bildergalerie (photos/<id>) ----------
-   Jedes Foto: {a: Datei-ID, y: Rydercup-Jahr, pid/by: Spieler, uid: Konto, cap: Bildunterschrift, at, w, h}.
-   Ansehen dürfen alle angemeldeten Spieler; hochladen alle, die ihren Namen gewählt haben (und Admins);
-   löschen und beschriften nur, wer das Foto hochgeladen hat, oder ein Admin. */
+   Foto: {a: Datei-ID, y: Rydercup-Jahr, pid/by: Spieler, uid: Konto, cap: Bildunterschrift, at, w, h}.
+   Die Galerie ist nach Rydercup-Jahren gegliedert: aktuelles Jahr, archivierte Jahre und vom Admin hinzugefügte
+   frühere Jahre (Einstellungen: galYears, z. B. 2016, 2017). Ansehen: alle angemeldeten Spieler (Laufband, Raster,
+   Großansicht mit Diashow); hochladen: alle, die ihren Namen gewählt haben (und Admins);
+   löschen und beschriften: wer das Foto hochgeladen hat, oder ein Admin. */
 const imgUrl = id => typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id) ? "/_blob/" + id : "";
 const galCanUpload = () => !!S.assets && (S.mode !== "live" || (S.canWrite && (S.realAdmin || !!S.me)));
 const galCanEdit = ph => !!ph && (S.mode !== "live" || S.realAdmin || (!!S.uid && ph.uid === S.uid));
-function galPhotos(){ return Object.entries(S.photos || {}).filter(([, p]) => p && imgUrl(p.a)).map(([id, p]) => ({id, ...p})).sort((a, b) => (b.y - a.y) || ((a.at || 0) - (b.at || 0))); }
-function galYears(){ const s = new Set(galPhotos().map(p => String(p.y))); s.add(yearOf(S.cfg.date)); archiveList().forEach(a => s.add(String(a.year))); return [...s].filter(Boolean).sort((a, b) => b - a); }
-const galSel = () => S.galYear || "all";
-function galList(){ const y = galSel(); return galPhotos().filter(p => y === "all" || String(p.y) === y); }
-const galUpYear = () => galSel() === "all" ? yearOf(S.cfg.date) : galSel();
+const galAdmin = () => S.mode !== "live" || (S.realAdmin && S.canWrite);
+function galPhotos(){ return Object.entries(S.photos || {}).filter(([, p]) => p && imgUrl(p.a)).map(([id, p]) => ({id, ...p})).sort((a, b) => (a.at || 0) - (b.at || 0)); }
+const galExtraYears = () => (Array.isArray(S.cfg.galYears) ? S.cfg.galYears : []).map(Number).filter(y => y >= 1950 && y <= 2100);
+function galYears(){
+  const s = new Set(galPhotos().map(p => String(p.y))); s.add(yearOf(S.cfg.date));
+  archiveList().forEach(a => s.add(String(a.year))); galExtraYears().forEach(y => s.add(String(y)));
+  return [...s].filter(Boolean).sort((a, b) => b - a);
+}
+// gewähltes Jahr; ohne Auswahl das aktuelle Jahr bzw. – wenn das noch keine Fotos hat – das jüngste Jahr mit Fotos
+function galSel(){
+  const ys = galYears(); if (S.galYear && ys.includes(S.galYear)) return S.galYear;
+  const cur = yearOf(S.cfg.date), ph = galPhotos();
+  if (ph.some(p => String(p.y) === cur)) return cur;
+  return ph.length ? String(Math.max(...ph.map(p => +p.y))) : cur;
+}
+function galList(){ const y = galSel(); return galPhotos().filter(p => String(p.y) === y); }
 function viewGallery(){
-  const years = galYears(), sel = galSel(), all = galPhotos(), list = galList();
+  const all = galPhotos();
+  if (!all.length && S.mode === "live" && !S.uid) return `<div class="card"><h2>Bildergalerie</h2></div><div class="empty"><h2>Galerie</h2><p>Bitte oben anmelden, um die Fotos zu sehen.</p></div>`;
+  const years = galYears(), sel = galSel(), list = galList(), curY = +yearOf(S.cfg.date);
   const cnt = y => all.filter(p => String(p.y) === y).length;
-  const btn = (id, label, n) => `<button type="button" class="yr ${sel === id ? "on" : ""}" data-act="galyear" data-y="${esc(id)}" aria-pressed="${sel === id}">${label}${n ? ` <small>${n}</small>` : ""}</button>`;
-  const bar = `<nav class="yrs" aria-label="Jahr wählen"><span class="yrs-l">Fotos</span>${btn("all", "Alle", all.length)}${years.map(y => btn(y, esc(y), cnt(y))).join("")}</nav>`;
-  const up = galCanUpload()
-    ? `<div class="row gal-up"><label class="btn primary" for="gal-file">＋ Fotos hinzufügen</label><input type="file" id="gal-file" data-act="galup" accept="image/*" multiple hidden>
-        <span class="small muted">für Rydercup ${esc(galUpYear())}</span></div>`
-    : S.mode === "live" && !S.uid ? `<span class="small muted">Zum Hochladen bitte anmelden.</span>`
-    : S.mode === "live" && !S.me && !S.realAdmin ? `<span class="small muted">Zum Hochladen oben unter „Wer bist du?“ deinen Namen wählen.</span>` : "";
-  const prog = S.galBusy ? `<div class="small muted">Foto ${S.galBusy.done + 1 > S.galBusy.n ? S.galBusy.n : S.galBusy.done + 1} von ${S.galBusy.n} wird hochgeladen …</div><div class="gal-prog"><i style="width:${Math.round(S.galBusy.done / S.galBusy.n * 100)}%"></i></div>` : "";
-  const head = `<div class="card"><div class="gal-head"><div><h2>Bildergalerie</h2><p class="small muted" style="margin:4px 0 0">Die schönsten Momente vom Rydercup. Antippen vergrößert das Foto.</p></div>${up}</div>${bar}${prog}</div>`;
-  if (!all.length && S.mode === "live" && !S.uid) return head + `<div class="empty"><h2>Galerie</h2><p>Bitte oben anmelden, um die Fotos zu sehen.</p></div>`;
-  if (!list.length) return head + `<div class="empty"><h2>Noch keine Fotos${sel === "all" ? "" : " für " + esc(sel)}</h2><p>${galCanUpload() ? "Lade das erste Foto über „Fotos hinzufügen“ hoch." : "Sobald Fotos hochgeladen sind, erscheinen sie hier."}</p></div>`;
+  const btn = y => `<button type="button" class="yr ${sel === y ? "on" : ""}" data-act="galyear" data-y="${esc(y)}" aria-pressed="${sel === y}">${esc(y)}${cnt(y) ? ` <small>${cnt(y)}</small>` : ""}</button>`;
+  const bar = `<nav class="yrs" aria-label="Jahr wählen"><span class="yrs-l">Jahr</span>${years.map(btn).join("")}</nav>`;
+  const form = !galAdmin() ? "" : S.yearNew
+    ? `<form class="gy-new" data-form="galyear"><label>Jahr<input name="y" id="gy-new" type="number" inputmode="numeric" min="1950" max="${curY + 1}" required placeholder="z. B. 2016"></label>
+        <span class="small muted" style="flex:1 1 220px">Legt eine Galerie für einen früheren Rydercup an. Danach kannst du dort Fotos hochladen.</span>
+        <div class="row"><button class="btn primary" type="submit">Jahr hinzufügen</button><button class="btn" type="button" data-act="gynewno">Abbrechen</button></div></form>`
+    : `<button class="btn" data-act="gynew">＋ Jahr hinzufügen</button>`;
+  const prog = S.galBusy ? `<div class="small muted">Foto ${Math.min(S.galBusy.done + 1, S.galBusy.n)} von ${S.galBusy.n} wird hochgeladen …</div><div class="gal-prog"><i style="width:${Math.round(S.galBusy.done / S.galBusy.n * 100)}%"></i></div>` : "";
+  const head = `<div class="card"><div class="gal-head"><div><h2>Bildergalerie</h2><p class="small muted" style="margin:4px 0 0">Die schönsten Momente vom Rydercup. Jahr wählen, Foto antippen oder die Diashow starten.</p></div>${S.yearNew ? "" : form}</div>${S.yearNew ? form : ""}${bar}</div>`;
+  // Fotos des gewählten Jahres
+  const up = galCanUpload() ? `<label class="btn primary" for="gal-file">＋ Fotos hinzufügen</label><input type="file" id="gal-file" data-act="galup" data-y="${esc(sel)}" accept="image/*" multiple hidden>`
+    : S.mode === "live" && !S.me && !S.realAdmin && S.uid ? `<span class="small muted">Zum Hochladen oben unter „Wer bist du?“ deinen Namen wählen.</span>` : "";
+  const show = list.length > 1 ? `<button class="btn" data-act="galshow">▶ Diashow</button>` : "";
+  const rm = galAdmin() && !list.length && galExtraYears().includes(+sel) ? `<button class="btn danger" data-act="gydel" data-y="${esc(sel)}">Jahr ${esc(sel)} entfernen</button>` : "";
   const tile = p => `<button type="button" class="gal-it" data-act="galopen" data-id="${esc(p.id)}" aria-label="Foto${p.cap ? ": " + esc(p.cap) : ""}${p.by ? " von " + esc(p.by) : ""} vergrößern"><img src="${imgUrl(p.a)}" alt="${esc(p.cap || "Foto Rydercup " + p.y)}" loading="lazy" decoding="async">${p.cap ? `<span class="cap">${esc(p.cap)}</span>` : ""}</button>`;
-  const groups = sel === "all" ? years.map(y => [y, list.filter(p => String(p.y) === y)]).filter(g => g[1].length) : [[sel, list]];
-  return head + groups.map(([y, ps]) => `<section class="card"><h3 class="gal-y">Rydercup ${esc(y)} <small>${ps.length} Foto${ps.length === 1 ? "" : "s"}</small></h3><div class="gal-grid">${ps.map(tile).join("")}</div></section>`).join("");
+  // Laufband: die Fotos laufen langsam von rechts nach links durch (Antippen öffnet das Foto, Zeigen/Berühren hält an)
+  const reel = list.length >= 3 ? (() => { const items = list.map(p => `<button type="button" class="reel-it" data-act="galopen" data-id="${esc(p.id)}" tabindex="-1" aria-hidden="true"><img src="${imgUrl(p.a)}" alt="" loading="lazy" decoding="async"></button>`).join("");
+      return `<div class="reel" aria-hidden="true"><div class="reel-track" style="animation-duration:${Math.max(20, list.length * 5)}s">${items}${items}</div></div>`; })() : "";
+  const body = list.length ? `${reel}<div class="gal-grid">${list.map(tile).join("")}</div>`
+    : `<div class="empty"><h2>Noch keine Fotos für ${esc(sel)}</h2><p>${galCanUpload() ? "Lade das erste Foto über „Fotos hinzufügen“ hoch." : "Sobald Fotos hochgeladen sind, erscheinen sie hier."}</p></div>`;
+  return head + `<section class="card"><div class="gal-head"><h3 class="gal-y">Rydercup ${esc(sel)} <small>${list.length} Foto${list.length === 1 ? "" : "s"}</small></h3><div class="row gal-up">${show}${up}${rm}</div></div>${prog}${body}</section>`;
 }
 // Foto vor dem Hochladen verkleinern (längste Seite höchstens 1920 px, JPEG) – spart Speicher und Ladezeit
 async function shrinkPhoto(file){
@@ -725,12 +766,12 @@ async function shrinkPhoto(file){
   }
   throw new Error("JPEG fehlgeschlagen");
 }
-async function galUpload(files){
+async function galUpload(files, yr){
   if (!galCanUpload() || S.galBusy) return;
   files = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name));
   if (!files.length){ toast("Bitte Bilddateien auswählen."); return; }
   if (files.length > 30){ toast("Bitte höchstens 30 Fotos auf einmal."); files = files.slice(0, 30); }
-  const y = +galUpYear(), me = S.me || null;
+  const y = +yr || +galSel(), me = S.me || null;
   S.galBusy = {n:files.length, done:0}; render();
   let ok = 0, bad = 0;
   for (const f of files){
@@ -744,7 +785,7 @@ async function galUpload(files){
     }catch(e){ console.error(e); bad++; }
     S.galBusy.done++; render();
   }
-  S.galBusy = null; S.galYear = String(y); render();
+  S.galBusy = null; render();
   toast(bad ? `${ok} Foto${ok === 1 ? "" : "s"} hochgeladen, ${bad} nicht lesbar oder zu groß (z. B. HEIC am PC: bitte als JPG speichern).` : `${ok} Foto${ok === 1 ? "" : "s"} hochgeladen.`);
 }
 function galDelete(id){
@@ -769,8 +810,14 @@ function lbEl(){
   return el;
 }
 function lbOpen(id){ S.lb = id; S.lbDel = false; S._lbFocus = document.activeElement; document.documentElement.style.overflow = "hidden"; lbRender(); const c = document.querySelector("#lb [data-act=lbclose]"); if (c) c.focus(); }
-function lbClose(){ S.lb = null; S.lbDel = false; lbRender(); document.documentElement.style.overflow = ""; const f = S._lbFocus; S._lbFocus = null; if (f && f.isConnected) f.focus(); }
-function lbStep(d){ const list = galList(), i = list.findIndex(p => p.id === S.lb); if (i < 0 || list.length < 2) return; S.lb = list[(i + d + list.length) % list.length].id; S.lbDel = false; lbRender(); }
+function lbClose(){ lbPlay(false); S.lb = null; S.lbDel = false; lbRender(); document.documentElement.style.overflow = ""; const f = S._lbFocus; S._lbFocus = null; if (f && f.isConnected) f.focus(); }
+// Diashow: alle 4 Sekunden das nächste Foto (das folgende wird vorgeladen)
+function lbPlay(on){
+  clearInterval(S._lbTimer); S._lbTimer = null; S.lbPlay = !!on && galList().length > 1;
+  if (S.lbPlay) S._lbTimer = setInterval(() => { if (!S.lb){ lbPlay(false); return; } lbStep(1, true); }, 4000);
+  if (S.lb) lbRender();
+}
+function lbStep(d, auto){ if (!auto && S.lbPlay) lbPlay(false); const list = galList(), i = list.findIndex(p => p.id === S.lb); if (i < 0 || list.length < 2) return; S.lb = list[(i + d + list.length) % list.length].id; S.lbDel = false; lbRender(); }
 function lbRender(){
   const el = lbEl(), list = galList(), i = list.findIndex(p => p.id === S.lb), p = list[i];
   if (!S.lb || !p){ el.hidden = true; el.innerHTML = ""; if (S.lb){ S.lb = null; document.documentElement.style.overflow = ""; } return; }
@@ -779,13 +826,16 @@ function lbRender(){
   const edit = galCanEdit(p), when = p.at ? new Date(p.at).toLocaleDateString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric"}) : "";
   const meta = [p.by ? "Foto von " + esc(p.by) : "", "Rydercup " + esc(String(p.y)), when ? "hochgeladen am " + when : ""].filter(Boolean).join(" · ");
   el.dataset.id = p.id; el.hidden = false;
-  el.innerHTML = `<div class="lb-top"><span class="cnt">${i + 1} / ${list.length}</span><button class="lb-b" data-act="lbclose" aria-label="Schließen">✕ Schließen</button></div>
+  const nx = list[(i + 1) % list.length]; if (nx && nx !== p){ const pre = new Image(); pre.src = imgUrl(nx.a); }
+  el.innerHTML = `<div class="lb-top"><span class="cnt">${i + 1} / ${list.length}</span><div class="lb-acts">${list.length > 1 ? `<button class="lb-b ${S.lbPlay ? "play" : ""}" data-act="lbplay" aria-pressed="${!!S.lbPlay}">${S.lbPlay ? "❚❚ Pause" : "▶ Diashow"}</button>` : ""}<button class="lb-b" data-act="lbclose" aria-label="Schließen">✕ Schließen</button></div></div>
     <div class="lb-img">${list.length > 1 ? `<button class="lb-b lb-nav l" data-act="lbprev" aria-label="Vorheriges Foto">‹</button>` : ""}
       <img src="${imgUrl(p.a)}" alt="${esc(p.cap || "Foto Rydercup " + p.y)}">
       ${list.length > 1 ? `<button class="lb-b lb-nav r" data-act="lbnext" aria-label="Nächstes Foto">›</button>` : ""}</div>
     <div class="lb-bot"><div class="lb-cap">${edit ? `<input id="lb-cap" data-act="galcap" data-id="${esc(p.id)}" value="${esc(p.cap || "")}" maxlength="140" placeholder="Bildunterschrift hinzufügen …" aria-label="Bildunterschrift">` : p.cap ? `<b>${esc(p.cap)}</b>` : ""}<span>${meta}</span></div>
       <div class="lb-acts">${imgUrl("x").startsWith("/") ? "" /* claude.ai erlaubt keine Download-Links */ : `<a class="lb-b" href="${imgUrl(p.a)}" download="Rydercup-${esc(String(p.y))}-${i + 1}.jpg" target="_blank" rel="noopener">⤓ Speichern</a>`}
-      ${edit ? (S.lbDel ? `<button class="lb-b danger go" data-act="galdel" data-id="${esc(p.id)}">Wirklich löschen</button><button class="lb-b" data-act="galdelno">Abbrechen</button>` : `<button class="lb-b danger" data-act="galdelask">Löschen</button>`) : ""}</div></div>`;
+      ${edit ? (S.lbDel ? `<button class="lb-b danger go" data-act="galdel" data-id="${esc(p.id)}">Wirklich löschen</button><button class="lb-b" data-act="galdelno">Abbrechen</button>` : `<button class="lb-b danger" data-act="galdelask">Löschen</button>`) : ""}</div></div>
+    ${list.length > 1 ? `<div class="lb-strip" aria-label="Alle Fotos">${list.map((q, k) => `<button class="${q.id === p.id ? "on" : ""}" data-act="lbgo" data-id="${esc(q.id)}" aria-label="Foto ${k + 1}"${q.id === p.id ? ` aria-current="true"` : ""}><img src="${imgUrl(q.a)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}`;
+  const on = el.querySelector(".lb-strip .on"); if (on) on.scrollIntoView({block:"nearest", inline:"center"});
 }
 document.addEventListener("keydown", e => {
   if (!S.lb) return;
@@ -1482,7 +1532,13 @@ document.addEventListener("click", e => {
     S.lineup = {}; S.scores = {}; S.confirmDel = null; S.cfg = {...S.cfg, live:null}; saveCfg(); saveLocal(); render(); toast("Spieltag zurückgesetzt."); return;
   }
   if (act === "cancel"){ S.confirmDel = null; render(); return; }
-  if (act === "galyear"){ S.galYear = b.dataset.y === "all" ? null : b.dataset.y; render(); return; }
+  if (act === "galyear"){ S.galYear = b.dataset.y; S.yearNew = false; render(); return; }
+  if (act === "galshow"){ const l = galList(); if (l.length){ lbOpen(l[0].id); lbPlay(true); } return; }
+  if (act === "lbplay"){ lbPlay(!S.lbPlay); return; }
+  if (act === "lbgo"){ lbPlay(false); S.lb = b.dataset.id; S.lbDel = false; lbRender(); return; }
+  if (act === "gynew"){ S.yearNew = true; render(); setTimeout(() => { const n = document.getElementById("gy-new"); if (n) n.focus(); }, 30); return; }
+  if (act === "gynewno"){ S.yearNew = false; render(); return; }
+  if (act === "gydel" && galAdmin()){ const y = +b.dataset.y; S.cfg = {...S.cfg, galYears:galExtraYears().filter(x => x !== y)}; saveCfg(); if (S.galYear === String(y)) S.galYear = null; render(); toast("Jahr " + y + " entfernt."); return; }
   if (act === "galopen"){ lbOpen(b.dataset.id); return; }
   if (act === "lbclose"){ lbClose(); return; }
   if (act === "lbprev" || act === "lbnext"){ lbStep(act === "lbnext" ? 1 : -1); return; }
@@ -1516,7 +1572,7 @@ async function closeYear(){
 document.addEventListener("change", e => {
   const el = e.target, act = el.dataset && el.dataset.act; if (!act) return;
   const mid = el.dataset.m, pid = el.dataset.p;
-  if (act === "galup"){ const fs = [...(el.files || [])]; el.value = ""; galUpload(fs); return; }
+  if (act === "galup"){ const fs = [...(el.files || [])]; el.value = ""; galUpload(fs, el.dataset.y); return; }
   if (act === "galcap"){ const p = S.photos[el.dataset.id]; if (!galCanEdit(p)) return; const cap = el.value.trim().slice(0, 140);
     if (cap !== (p.cap || "")){ const doc = {...p, cap}; S.photos = {...S.photos, [el.dataset.id]:doc}; writeDoc("photos", el.dataset.id, doc); toast("Bildunterschrift gespeichert."); }
     el.blur(); render(); return; }
@@ -1636,6 +1692,11 @@ function writeContact(pid, c){
   serial("contact/" + pid, () => (doc.email || doc.mobile) ? S.db.doc("contacts/" + pid).set(doc) : S.db.doc("contacts/" + pid).delete());
 }
 document.addEventListener("submit", e => {
+  const gf = e.target.closest("[data-form=galyear]");
+  if (gf){ e.preventDefault(); if (!galAdmin()) return; const y = parseInt(gf.elements.y.value, 10), max = +yearOf(S.cfg.date) + 1;
+    if (!(y >= 1950 && y <= max)){ toast("Bitte ein Jahr zwischen 1950 und " + max + " eingeben."); return; }
+    if (!galYears().includes(String(y))){ S.cfg = {...S.cfg, galYears:[...galExtraYears(), y].sort((a, b) => a - b)}; saveCfg(); toast("Galerie für " + y + " angelegt."); }
+    S.yearNew = false; S.galYear = String(y); if (document.activeElement) document.activeElement.blur(); render(true); window.scrollTo(0, 0); return; }
   const fm = e.target.closest("[data-form=meld]"); if (!fm) return; e.preventDefault();
   const v = k => fm.elements[k].value.trim();
   const first = v("first"), last = v("last"), hs = v("hcpi"), email = v("email"), mobile = v("mobile"), team = v("team"), role = +v("role") || 1;
