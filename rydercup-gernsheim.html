@@ -173,6 +173,8 @@ table.live tr.cum td{border-top:2px solid var(--fg)}
 .sb-s{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:6px}
 .sb-cols{display:grid;grid-template-columns:1fr 52px 1fr;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--sb-row2);padding:5px 0}
 .sb-cols span:first-child{text-align:right;padding-right:12px}.sb-cols span:last-child{padding-left:12px}
+.sb-cols span{display:flex;align-items:center;gap:6px;min-width:0}.sb-cols span:first-child{justify-content:flex-end}
+.sb-logo{width:26px;height:26px;object-fit:contain;flex:none}
 .sb-r{display:grid;grid-template-columns:1fr 52px 1fr;min-height:48px;border-top:1px solid var(--sb-line)}
 .sb-r:nth-of-type(even) .sb-c:not(.win):not(.lead){background:var(--sb-row2)}
 .sb-c{display:flex;align-items:center;gap:8px;padding:6px 12px;min-width:0;color:var(--fg)}
@@ -1014,13 +1016,15 @@ function scoreboard(kind){
   const proj = p.live ? `<div class="sb-proj">Hochrechnung ${kind === "vierer" ? "Vormittag" : "Nachmittag"}: ${fmtPts(p.pg)} : ${fmtPts(p.pi)}</div>` : "";
   return `<section class="sb" aria-label="${kind === "vierer" ? "Live-Stand Vormittag" : "Live-Stand Nachmittag"}">
     <div class="sb-h"><div class="sb-t">Rydercup ${esc(String(S.cfg.date || "").slice(0, 4))}</div><div class="sb-t">${kind === "vierer" ? "Vormittag · Chapman-Vierer" : "Nachmittag · Einzel"}</div><div class="sb-s">GC Gernsheim · Parkland-Platz</div></div>
-    <div class="sb-cols"><span>Team Germany</span><span></span><span>Team International</span></div>
+    <div class="sb-cols"><span>${sbLogo("g")}Team Germany</span><span></span><span>${sbLogo("i")}Team International</span></div>
     ${rows}
     <div class="sb-gap" aria-hidden="true"></div>
     <div class="sb-f"><div class="g">${fmtPts(fg)}</div><div class="i">${fmtPts(fi)}</div><span class="sb-fl">${kind === "vierer" ? "Vormittag" : "Nachmittag"}</span></div>
     ${proj}
     ${S.canScore ? `<a class="sb-link" href="#scoring" data-act="scsess" data-v="${kind}">Zum Scoring →</a>` : ""}</section>`;
 }
+// Team-Logo vor dem Teamnamen in der Kopfzeile der Tabellen Vormittag/Nachmittag (immer das aktuelle Logo aus den Einstellungen)
+function sbLogo(t){ const u = imgUrl(S.cfg["logo_" + t]); return u ? `<img class="sb-logo" src="${u}" alt="" aria-hidden="true">` : ""; }
 function viewStand(){
   const t = totals();
   if (!Object.keys(S.players).length) return `<div class="empty"><h2>Noch keine Spieler angelegt</h2><p>Ein Admin legt unter <a href="#spieler">Spieler</a> die Teams mit HCPI an und stellt dann die Flights für Vormittag und Nachmittag auf.</p></div>`;
