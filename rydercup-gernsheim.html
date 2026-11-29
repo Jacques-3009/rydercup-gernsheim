@@ -661,7 +661,8 @@ function withArchive(fn){
   S.curYear = yearOf(S.cfg.date); S.curLive = isLive() && totals().open > 0;
   if (!A){ S.arch = null; fn(); return; }
   const saved = {cfg:S.cfg, players:S.players, lineup:S.lineup, scores:S.scores, canScore:S.canScore, canAdmin:S.canAdmin};
-  S.cfg = {...DEF_CFG, ...(A.cfg || {}), title:A.title, date:A.date, live:null}; S.players = A.players || {}; S.lineup = A.lineup || {}; S.scores = A.scores || {};
+  // Team-Logos immer die aktuellen aus den Einstellungen – ein neues Logo gilt so auch in allen archivierten Jahren
+  S.cfg = {...DEF_CFG, ...(A.cfg || {}), logo_g:saved.cfg.logo_g, logo_i:saved.cfg.logo_i, title:A.title, date:A.date, live:null}; S.players = A.players || {}; S.lineup = A.lineup || {}; S.scores = A.scores || {};
   S.canScore = false; S.canAdmin = false; S.arch = A;
   try{ fn(); } finally { Object.assign(S, saved); S.arch = null; }
 }
