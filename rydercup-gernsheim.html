@@ -235,6 +235,10 @@ table.live tr.cum td{border-top:2px solid var(--fg)}
 @media (max-width:420px){.sb-c{padding:6px 8px}.sb-c .nm{font-size:14px}.sb-r,.sb-cols{grid-template-columns:1fr 42px 1fr}}
 nav.tabs .adm{align-self:center;margin-left:8px;padding:3px 8px 3px 12px;border-left:2px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
 nav.tabs a.ad{color:var(--muted)}
+/* Reiter „Live-Stand“ blinkt rot, solange der Rydercup gestartet ist und noch Matches laufen */
+nav.tabs a.golive,nav.tabs a.golive[aria-current="page"]{background:#d7191c;color:#fff;animation:liveblink 1.1s ease-in-out infinite}
+nav.tabs a.golive::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:7px;vertical-align:1px;animation:livedot 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){nav.tabs a.golive,nav.tabs a.golive::before{animation:none}}
 nav.tabs a.ad[aria-current="page"]{background:var(--gold);color:#1b1b1b}
 .vsw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .vsw .btn{padding:4px 10px;font-size:13px}
@@ -337,7 +341,7 @@ hr.sep{border:0;border-top:1px dashed var(--line);margin:4px 0;width:100%}
 </header>
 <div class="sub"><div class="wrap">
   <nav class="tabs" id="tabs">
-    <a href="#stand">Live-Stand</a>
+    <a href="#stand" id="tab-stand">Live-Stand</a>
     <a href="#scoring" id="tab-scoring">Scoring</a>
     <span class="adm" id="tab-adm" hidden>Admin</span>
     <a href="#vormittag" id="tab-vm" class="ad" hidden>Vormittag · Vierer</a>
@@ -709,6 +713,7 @@ function renderBoard(){
   const lb = document.getElementById("livebtn"), done = !t.open;
   lb.hidden = !isLive() && !(S.cfg.live && S.cfg.live.at && done);
   lb.classList.toggle("final", done); document.getElementById("livetxt").textContent = done ? "FINAL" : "LIVE";
+  document.getElementById("tab-stand").classList.toggle("golive", isLive() && !done);
   for (const t of ["g","i"]){ const img = document.getElementById("logo-" + t), id = S.cfg["logo_" + t];
     const ok = typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id); img.hidden = !ok; if (ok && img.getAttribute("src") !== "/_blob/" + id) img.src = "/_blob/" + id; }
 }
