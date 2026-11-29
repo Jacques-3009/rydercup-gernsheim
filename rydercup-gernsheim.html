@@ -1,0 +1,1379 @@
+<title>Rydercup Gernsheim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: sticky scoreboard band, tab bar, single column of match cards (Scorekarten-Logik: Loch / Par / Hcp / Vorgabe) */
+:root{
+  --bg:#eef2f1; --surface:#ffffff; --surface2:#f5f8f7; --line:#d5dedc; --fg:#15262b; --muted:#5b6d70;
+  --ger:#24566b; --ger-soft:#dbe8ee; --ger-ink:#ffffff;
+  --int:#7fae2a; --int-soft:#e8f2d6; --int-ink:#17300a;
+  --half:#8a8f73; --gold:#b8913a; --danger:#b3261e;
+  --sb-head:#142b36; --sb-row:#ffffff; --sb-row2:#eef2f3; --sb-line:#dde4e6; --sb-mid:#5d676b;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1719; --surface:#16232a; --surface2:#1b2b32; --line:#2b3e45; --fg:#e3ecec; --muted:#93a6a9;
+  --ger:#4b8ba6; --ger-soft:#1d3946; --ger-ink:#ffffff; --int:#9bcb45; --int-soft:#2a3a17; --int-ink:#0f1f05;
+  --half:#a8ad90; --gold:#d6b25c; --danger:#ef6b62; --sb-head:#0b1a21; --sb-row:#16232a; --sb-row2:#1b2b32; --sb-line:#2b3e45; --sb-mid:#3c474c; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0e1719; --surface:#16232a; --surface2:#1b2b32; --line:#2b3e45; --fg:#e3ecec; --muted:#93a6a9;
+  --ger:#4b8ba6; --ger-soft:#1d3946; --ger-ink:#ffffff; --int:#9bcb45; --int-soft:#2a3a17; --int-ink:#0f1f05;
+  --half:#a8ad90; --gold:#d6b25c; --danger:#ef6b62; --sb-head:#0b1a21; --sb-row:#16232a; --sb-row2:#1b2b32; --sb-line:#2b3e45; --sb-mid:#3c474c; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sb-head)}
+/* Titelzeile ganz oben in der Kopfzeile */
+.titleband{background:var(--sb-head);border-bottom:2px solid var(--gold)}
+.tb-in{max-width:1100px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 11px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:16px}
+.tb-rule{flex:1;height:1px;min-width:16px;background:linear-gradient(to right,transparent,var(--gold))}
+.tb-rule:last-child{background:linear-gradient(to left,transparent,var(--gold))}
+.tb-txt{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(20px,4.6vw,34px);letter-spacing:.12em;text-transform:uppercase;color:#fff;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;column-gap:10px;row-gap:0;line-height:1.25}
+.tb-txt span{white-space:nowrap}
+.tb-txt span:first-child{color:var(--gold)}
+.tb-txt i{font-style:normal;color:var(--gold)}
+@media (max-width:520px){.tb-txt{letter-spacing:.07em;column-gap:7px}.tb-rule{display:none}}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.board{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:linear-gradient(90deg,var(--ger) 0 50%,var(--int) 50% 100%);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.board .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-block:10px}
+.board .tg{font-family:var(--display);font-size:clamp(16px,3.6vw,22px);font-weight:700;text-transform:uppercase;letter-spacing:.06em;line-height:1.1}
+.board .tg small{display:block;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.85}
+.board .ti{text-align:right;color:var(--int-ink)}
+.board .score{font-family:var(--display);font-weight:800;font-size:clamp(34px,8vw,52px);line-height:1;display:flex;gap:10px;align-items:baseline;font-variant-numeric:tabular-nums}
+.board .score .s-g{color:#fff}.board .score .s-i{color:var(--int-ink)}
+.board .score .dash{font-size:.5em;opacity:.7;color:#fff}
+.sub{background:var(--surface);border-bottom:1px solid var(--line)}
+.sub .wrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding-block:8px;font-size:13px;color:var(--muted)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{padding:8px 12px;border-radius:8px;color:var(--fg);text-decoration:none;font-weight:600;white-space:nowrap;font-size:14px}
+nav.tabs a[aria-current="page"]{background:var(--ger);color:var(--ger-ink)}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{padding-block:18px 60px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spread{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.muted{color:var(--muted)} .small{font-size:13px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface2);color:var(--fg);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--ger);border-color:var(--ger);color:var(--ger-ink)}
+.btn.danger{color:var(--danger)}
+.btn[disabled]{opacity:.5;cursor:default}
+input,select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+input[type=number]{width:84px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip.g{background:var(--ger);color:var(--ger-ink)} .chip.i{background:var(--int);color:var(--int-ink)}
+.chip.h{background:var(--half);color:#fff} .chip.o{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.chip.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion: reduce){.chip.live::before{animation:none}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.sides{grid-template-columns:1fr}}
+.side{border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.side.g{background:var(--ger-soft)} .side.i{background:var(--int-soft)}
+.side h3{font-size:17px;text-transform:uppercase;letter-spacing:.05em}
+.side.g h3{color:var(--ger)} .side.i h3{color:var(--fg)}
+.pl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-size:14px}
+.pl .nm{font-weight:600;overflow-wrap:anywhere}
+.pl .hc{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;text-align:right}
+.teamhcp{font-family:var(--display);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.give{font-weight:600;font-size:14px;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px dashed var(--line)}
+.sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.holes{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums;font-size:13px}
+table.holes th,table.holes td{border:1px solid var(--line);text-align:center;padding:4px 2px;min-width:32px}
+table.holes th:first-child,table.holes td:first-child{text-align:left;padding-left:8px;min-width:78px;white-space:nowrap;font-weight:600}
+table.holes thead th{background:var(--fg);color:var(--bg);font-weight:700}
+table.holes tr.par td,table.holes tr.si td{color:var(--muted)}
+table.holes tr.vg.g td:not(:first-child){color:var(--ger);font-weight:800}
+table.holes tr.vg.i td:not(:first-child){color:var(--fg);font-weight:800}
+table.holes tr.vg.g td:first-child{background:var(--ger);color:var(--ger-ink)}
+table.holes tr.vg.i td:first-child{background:var(--int);color:var(--int-ink)}
+.dots{letter-spacing:1px}
+table.holes tr.res td{padding:3px 2px}
+.hb{display:flex;flex-direction:column;gap:2px;align-items:stretch}
+.hb button{font:inherit;font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:5px;padding:2px 0;background:var(--surface);color:var(--muted);cursor:pointer;min-height:22px}
+.hb button.on.g{background:var(--ger);color:var(--ger-ink);border-color:var(--ger)}
+.hb button.on.i{background:var(--int);color:var(--int-ink);border-color:var(--int)}
+.hb button.on.h{background:var(--half);color:#fff;border-color:var(--half)}
+.hb button[disabled]{cursor:default}
+tr.run td{font-size:12px;font-weight:700}
+tr.run td.g{color:var(--ger)} tr.run td.i{color:var(--int)}
+.mini{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mini:first-of-type{border-top:0}
+.mini .t{font-family:var(--display);font-weight:700;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mini .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;font-size:14px;min-width:0}
+.mini .vs .a{color:var(--ger);font-weight:600;overflow-wrap:anywhere}
+.mini .vs .b{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.mini .vs .x{color:var(--muted);font-size:12px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{border-radius:10px;padding:12px;background:var(--surface2);border:1px solid var(--line)}
+.stat b{display:block;font-family:var(--display);font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;display:flex;position:relative}
+.bar .bg{background:var(--ger)} .bar .bi{background:var(--int);margin-left:auto}
+.bar .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--gold)}
+table.list{border-collapse:collapse;width:100%;font-size:14px}
+table.list th,table.list td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.list th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.list td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+/* breite Tabellen: Scroll-Leiste oben UND unten (oben klebt unter der Kopfzeile), Rand-Verlauf, Wisch-Hinweis auf Touch-Geräten */
+.tbl,.sc{scrollbar-width:auto}
+.topscroll{overflow-x:auto;overflow-y:hidden;height:16px;margin-bottom:2px;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdr,76px));z-index:3;background:var(--surface)}
+.topscroll>div{height:1px}
+@media (pointer:coarse){.topscroll{display:none}}
+.swipehint{display:none;font-size:12px;font-weight:600;color:var(--muted);text-align:right;margin:0 2px 3px}
+@media (pointer:coarse),(max-width:700px){.swipehint{display:block}}
+.sx.sr{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),rgba(0,0,0,.25));mask-image:linear-gradient(to right,#000 calc(100% - 34px),rgba(0,0,0,.25))}
+.sx.sl{-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.25),#000 34px);mask-image:linear-gradient(to right,rgba(0,0,0,.25),#000 34px)}
+.sx.sl.sr{-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.25),#000 34px,#000 calc(100% - 34px),rgba(0,0,0,.25));mask-image:linear-gradient(to right,rgba(0,0,0,.25),#000 34px,#000 calc(100% - 34px),rgba(0,0,0,.25))}
+.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:20;max-width:calc(100vw - 32px)}
+.manual{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+.vt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.vt div{display:flex;justify-content:space-between;padding:3px 8px;border-radius:6px;background:var(--surface2)}
+.vt div b{color:var(--ger)}
+details summary{cursor:pointer;font-weight:600}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.who label{flex:1;min-width:220px}
+table.live{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+table.live th,table.live td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.live th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.live td.n,table.live th.n{text-align:center;font-variant-numeric:tabular-nums}
+table.live td.pg{color:var(--ger);font-weight:800;font-family:var(--display);font-size:18px}
+table.live td.pi{font-weight:800;font-family:var(--display);font-size:18px}
+table.live td.tg{color:var(--ger);font-weight:600}
+table.live td.ti{font-weight:600}
+table.live tfoot td{border-bottom:0;font-weight:700}
+table.live tr.cum td{border-top:2px solid var(--fg)}
+.phase{display:inline-flex;gap:6px;align-items:center}
+.pool{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{display:inline-flex;flex-direction:column;gap:0;padding:5px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--line);cursor:grab;font-weight:600;font-size:14px;line-height:1.2;user-select:none;min-width:0}
+.pchip .hc{font-size:12px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.pchip.g{border-left:4px solid var(--ger)} .pchip.i{border-left:4px solid var(--int)}
+.pchip.sel{outline:2px solid var(--gold);outline-offset:1px}
+.slot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;padding:4px;border:2px dashed var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.slot.full{border-style:solid;border-color:transparent;background:transparent;padding:0}
+.slot.full .pchip{flex:1}
+.slot .ph{color:var(--muted);font-size:13px;padding-left:6px}
+.slot.target{border-color:var(--gold)}
+.slot.over,[data-drop="pool"].over{outline:2px solid var(--gold);outline-offset:2px}
+.slot .x{font:inherit;border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:6px}
+.slot .x:hover{color:var(--danger)}
+.kader{position:relative}
+/* Anzeigetafel */
+.sb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.sb{border-radius:12px;overflow:hidden;background:var(--sb-row);box-shadow:0 2px 12px rgba(0,0,0,.12);display:flex;flex-direction:column;min-width:0}
+.sb-h{background:var(--sb-head);color:#fff;text-align:center;padding:14px 10px 10px}
+.sb-t{font-family:var(--display);font-weight:800;font-size:clamp(22px,4.6vw,30px);line-height:1.05;text-transform:uppercase;letter-spacing:.03em}
+.sb-s{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:6px}
+.sb-cols{display:grid;grid-template-columns:1fr 52px 1fr;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--sb-row2);padding:5px 0}
+.sb-cols span:first-child{text-align:right;padding-right:12px}.sb-cols span:last-child{padding-left:12px}
+.sb-r{display:grid;grid-template-columns:1fr 52px 1fr;min-height:48px;border-top:1px solid var(--sb-line)}
+.sb-r:nth-of-type(even) .sb-c:not(.win):not(.lead){background:var(--sb-row2)}
+.sb-c{display:flex;align-items:center;gap:8px;padding:6px 12px;min-width:0;color:var(--fg)}
+.sb-c.l{flex-direction:row;justify-content:space-between}
+.sb-c.r{flex-direction:row-reverse;justify-content:space-between}
+.sb-c .nm{display:flex;flex-direction:column;font-size:15px;line-height:1.2;min-width:0}
+.sb-c.l .nm{text-align:right}
+.sb-c .nm span{overflow-wrap:anywhere}
+.sb-c .tbd{color:var(--muted);font-style:italic}
+.sb-c .res{font-family:var(--display);font-weight:700;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+.sb-c.win.g{background:var(--ger);color:#fff}.sb-c.win.i{background:var(--int);color:var(--int-ink)}
+.sb-c.win .res,.sb-c.win .nm{color:inherit}
+.sb-c.win .nm{font-weight:700}
+.sb-c.lead.g{background:var(--ger-soft);box-shadow:inset 4px 0 0 var(--ger)}
+.sb-c.lead.i{background:var(--int-soft);box-shadow:inset -4px 0 0 var(--int)}
+.sb-c.lead .res{color:var(--fg)}
+.sb-m{display:flex;align-items:center;justify-content:center;background:var(--sb-mid);color:#fff;font-family:var(--display);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.sb-m.t{font-size:13px;color:rgba(255,255,255,.8)}
+.sb-m.on{background:var(--gold);color:#1b1b1b}
+.sb-gap{height:48px;background:var(--sb-head)}
+.sb-f{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.sb-f div{font-family:var(--display);font-weight:800;font-size:clamp(44px,10vw,64px);line-height:1;padding:14px 20px;font-variant-numeric:tabular-nums}
+.sb-f .g{background:var(--ger);color:#fff;text-align:right}
+.sb-f .i{background:var(--int);color:var(--int-ink)}
+.sb-fl{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:999px}
+.sb-proj{text-align:center;font-size:13px;color:var(--muted);padding:8px;background:var(--sb-row2)}
+.sb-link{display:block;text-align:center;font-size:13px;padding:8px;color:var(--fg);background:var(--sb-row2);border-top:1px solid var(--sb-line)}
+/* Gesamtstand über den Tafeln */
+.tot{border-radius:12px;overflow:hidden;background:var(--sb-head);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.tot-h{text-align:center;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);padding:10px 10px 4px}
+.tot-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch}
+.tot-t{display:flex;align-items:center;gap:14px;padding:8px 18px;min-width:0}
+.tot-t.g{justify-content:flex-end;background:var(--ger)} .tot-t.i{background:var(--int);color:var(--int-ink)}
+.tot-t span{font-family:var(--display);font-weight:700;font-size:clamp(14px,3.2vw,20px);text-transform:uppercase;letter-spacing:.05em;overflow-wrap:anywhere}
+.tot-t b{font-family:var(--display);font-weight:800;font-size:clamp(40px,9vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.tot-x{display:flex;align-items:center;padding:0 10px;font-family:var(--display);font-weight:800;font-size:28px;background:var(--sb-head)}
+.tot-split{text-align:center;font-size:13px;padding:8px 10px;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
+/* Sieger-Banner */
+.champ{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(12px,3vw,28px);padding:clamp(18px,4vw,30px) clamp(16px,4vw,32px);border-radius:16px;color:#fff;border:4px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.champ.g{background:linear-gradient(135deg,var(--ger) 0%,#163845 100%)}
+.champ.i{background:linear-gradient(135deg,var(--int) 0%,#4d7414 100%)}
+.champ::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-100%);animation:champshine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes champshine{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion: reduce){.champ::after{animation:none;display:none}}
+.champ-l img{width:clamp(64px,14vw,120px);height:clamp(64px,14vw,120px);object-fit:contain;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255,255,255,.6))}
+.champ-l .cup{font-size:clamp(56px,12vw,96px);line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.champ-c{min-width:0}
+.champ-eye{font-size:clamp(11px,2.4vw,13px);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.champ.i .champ-eye{color:#fff6d6}
+.champ-name{font-family:var(--display);font-weight:800;font-size:clamp(34px,8vw,64px);line-height:1;text-transform:uppercase;letter-spacing:.02em;margin-top:4px;text-wrap:balance}
+.champ-sub{font-size:clamp(16px,3.4vw,22px);font-weight:600;margin-top:4px}
+.champ-tie{display:inline-block;font-size:13px;font-weight:700;background:rgba(0,0,0,.25);padding:2px 8px;border-radius:999px;vertical-align:middle}
+.champ-r{text-align:center}
+.champ-score{font-family:var(--display);font-weight:800;font-size:clamp(40px,9vw,72px);line-height:1;font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:baseline;justify-content:center}
+.champ-score span{opacity:.6}.champ-score span.w{opacity:1;color:var(--gold)}
+.champ.i .champ-score span.w{color:#fff}
+.champ-score i{font-style:normal;font-size:.55em;opacity:.7}
+.champ-dec{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-top:4px}
+@media (max-width:620px){.champ{grid-template-columns:auto 1fr}.champ-r{grid-column:1 / -1;display:flex;gap:12px;align-items:baseline;justify-content:center;border-top:1px solid rgba(255,255,255,.3);padding-top:10px}}
+@media (max-width:420px){.sb-c{padding:6px 8px}.sb-c .nm{font-size:14px}.sb-r,.sb-cols{grid-template-columns:1fr 42px 1fr}}
+nav.tabs .adm{align-self:center;margin-left:8px;padding:3px 8px 3px 12px;border-left:2px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+nav.tabs a.ad{color:var(--muted)}
+nav.tabs a.ad[aria-current="page"]{background:var(--gold);color:#1b1b1b}
+.vsw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vsw .btn{padding:4px 10px;font-size:13px}
+.vsw select{font-size:13px;padding:4px 6px}
+.who.prev{background:var(--int-soft);border-color:var(--int)}
+.rban{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:10px;color:#fff;background:var(--half)}
+.rban .rres{flex:none;min-width:84px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.18);font-family:var(--display);font-weight:800;font-size:32px;line-height:1;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rban div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rban b{font-size:17px;line-height:1.25}
+.rban div span{font-size:13px;opacity:.9}
+.rban.g{background:var(--ger)} .rban.i{background:var(--int);color:var(--int-ink)} .rban.h{background:var(--half)}
+.rban.live{background:var(--surface2);color:var(--fg);border:2px solid var(--line)}
+.rban.live.g{border-color:var(--ger)} .rban.live.i{border-color:var(--int)}
+.rban.live .rres{background:var(--half);color:#fff}
+.rban.live.g .rres{background:var(--ger)} .rban.live.i .rres{background:var(--int);color:var(--int-ink)}
+tr.run td.fin{font-weight:800;color:#fff;white-space:nowrap}
+tr.run td.fin.g{background:var(--ger)} tr.run td.fin.i{background:var(--int);color:var(--int-ink)} tr.run td.fin.h{background:var(--half)}
+/* Budget (wie The Cup) */
+.budtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.bcard{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.bcard>span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.bcard b{font-family:var(--display);font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.bcard small{font-size:12px;color:var(--muted)}
+.bcard.in{border-top-color:var(--int)}.bcard.out{border-top-color:var(--danger)}.bcard.end{border-top-color:var(--ger)}
+.bcard.end.neg b{color:var(--danger)}
+.bcard input.big{font-family:var(--display);font-size:24px;font-weight:800;padding:4px 8px}
+.bcard small .prg{color:var(--gold);font-weight:700}.bcard small .unc{color:var(--danger);font-weight:700}
+table.btable{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+table.btable th,table.btable td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.btable th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+table.btable .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.btable input.bin{padding:6px 8px;font-size:14px;width:100%;min-width:110px}
+table.btable input.bin.wide{min-width:220px}
+table.btable input.bin.num{text-align:right;min-width:100px}
+table.btable tr.bgrp td{background:var(--surface2);padding-top:10px}
+table.btable tr.bsum td{border-top:2px solid var(--line);background:color-mix(in srgb,var(--gold) 12%,var(--surface))}
+table.btable tr.unconf td,table.btable tr.unconf input.bin{color:var(--danger)}
+table.btable tr.unconf input.bin{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+table.btable tr.bprog td{color:var(--muted);background:color-mix(in srgb,var(--gold) 7%,var(--surface));border-top:1px dashed color-mix(in srgb,var(--gold) 60%,transparent)}
+table.btable tr.bcarry td{background:color-mix(in srgb,var(--ger) 8%,var(--surface))}
+.red{color:var(--danger);font-weight:700}
+table.list input.dflt{color:var(--muted)}
+table.list td.exp input{border-color:color-mix(in srgb,var(--danger) 45%,var(--line));color:var(--danger)}
+table.list .tiny{font-size:11px;color:var(--danger);font-weight:700}
+table.list tfoot td{border-top:2px solid var(--line);border-bottom:0}
+.mid-col{display:flex;flex-direction:column;align-items:center;gap:4px}
+.livebtn{display:inline-flex;align-items:center;gap:7px;padding:4px 12px 4px 10px;border-radius:999px;background:#d7191c;color:#fff;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.12em;text-decoration:none;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 8px rgba(0,0,0,.3);animation:liveblink 1.1s ease-in-out infinite}
+.livebtn .dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:livedot 1.1s ease-in-out infinite}
+.livebtn.final{background:#1b1b1b;animation:none}.livebtn.final .dot{display:none}
+.livebtn.static{animation:none;box-shadow:none}
+.livebtn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@keyframes liveblink{0%,100%{background:#d7191c}50%{background:#8f0f12}}
+@keyframes livedot{0%,100%{opacity:1}50%{opacity:.15}}
+@media (prefers-reduced-motion: reduce){.livebtn,.livebtn .dot{animation:none}}
+.livecard.on{border:2px solid #d7191c}
+.btn.big{font-size:17px;padding:10px 20px}
+ul.chk{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14px}
+ul.chk li::before{display:inline-block;width:20px;font-weight:800}
+ul.chk li.ok::before{content:"✓";color:var(--int)} ul.chk li.warn::before{content:"!";color:var(--gold)}
+h2.fh{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+label.tee{display:inline-flex;align-items:center;gap:8px;font-family:var(--body);font-size:14px;font-weight:600;letter-spacing:0}
+label.tee input{font-size:18px;font-weight:700;padding:4px 8px;border:2px solid var(--gold);border-radius:8px;font-variant-numeric:tabular-nums}
+.give2{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface2)}
+.give2 .gnum{flex:none;min-width:64px;height:56px;padding:0 10px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums;background:var(--half);color:#fff}
+.give2 .gtx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.give2 .gtx b{font-size:17px;line-height:1.25}
+.give2 .gtx span{font-size:14px}
+.give2 .gsi,.give2 .gcalc{color:var(--muted)}
+.give2 .gcalc{font-size:12px !important}
+.give2.g{border-color:var(--ger);background:var(--ger-soft)}
+.give2.g .gnum{background:var(--ger);color:#fff}
+.give2.g .gtx b{color:var(--ger)}
+.give2.i{border-color:var(--int);background:var(--int-soft)}
+.give2.i .gnum{background:var(--int);color:var(--int-ink)}
+.flist{display:flex;flex-direction:column;gap:14px}
+.fcard h2 .muted{font-weight:600}
+.sub-h{font-size:16px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+hr.sep{border:0;border-top:1px dashed var(--line);margin:4px 0;width:100%}
+.vsline{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-weight:600;font-size:15px}
+.vsline .a{color:var(--ger);overflow-wrap:anywhere}.vsline .b{text-align:right;overflow-wrap:anywhere}.vsline .x{color:var(--muted);font-size:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.scorer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--line)}
+.scorer label{font-weight:700}
+.sbadge{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:999px;background:var(--gold);color:#1b1b1b;vertical-align:middle}
+.meld{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.meld input,.meld select{width:100%}
+.logo{width:clamp(38px,9vw,60px);height:clamp(38px,9vw,60px);object-fit:contain;flex:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 3px rgba(255,255,255,.7))}
+.board .tg{display:flex;align-items:center;gap:10px} .board .ti{justify-content:flex-end}
+.board .tg .tx{display:flex;flex-direction:column}
+</style>
+
+<header class="board" aria-live="polite">
+  <div class="titleband"><div class="tb-in"><span class="tb-rule" aria-hidden="true"></span><h1 class="tb-txt" id="tb-txt">Rydercup 2027 · Samstag, 18.09.2027 · GC Gernsheim, Parkland</h1><span class="tb-rule" aria-hidden="true"></span></div></div>
+  <div class="wrap">
+    <div class="tg"><img class="logo" id="logo-g" alt="Logo Team Germany" hidden><span class="tx">Team Germany<small id="b-g-sub">&nbsp;</small></span></div>
+    <div class="mid-col"><a class="livebtn" id="livebtn" href="#stand" hidden aria-label="Rydercup läuft – zum Live-Stand"><span class="dot"></span><span id="livetxt">LIVE</span></a>
+    <div class="score"><span class="s-g" id="b-g">0</span><span class="dash">:</span><span class="s-i" id="b-i">0</span></div></div>
+    <div class="tg ti"><span class="tx">Team International<small id="b-i-sub">&nbsp;</small></span><img class="logo" id="logo-i" alt="Logo Team International" hidden></div>
+  </div>
+</header>
+<div class="sub"><div class="wrap">
+  <nav class="tabs" id="tabs">
+    <a href="#stand">Live-Stand</a>
+    <a href="#scoring" id="tab-scoring">Scoring</a>
+    <span class="adm" id="tab-adm" hidden>Admin</span>
+    <a href="#vormittag" id="tab-vm" class="ad" hidden>Vormittag · Vierer</a>
+    <a href="#nachmittag" id="tab-nm" class="ad" hidden>Nachmittag · Einzel</a>
+    <a href="#spieler" id="tab-kader" class="ad" hidden>Kader</a>
+    <a href="#budget" id="tab-budget" class="ad" hidden>Budget</a>
+    <a href="#einstellungen" id="tab-einstellungen" class="ad" hidden>Einstellungen</a>
+    <a href="#rollen" id="tab-rollen" class="ad" hidden>Rollen</a>
+  </nav>
+  <div class="vsw" id="vsw" hidden></div>
+  <span id="meta">GC Gernsheim · Parkland-Platz</span>
+</div></div>
+<main class="wrap" id="app"><div class="empty">Daten werden geladen …</div></main>
+
+<script>
+"use strict";
+/* ---------- Platzdaten Parkland-Platz (Scorekarte Stand März 2021) ---------- */
+const PAR = [4,3,5,3,5,5,4,3,4, 4,4,5,3,5,4,3,4,4];
+const SI  = [13,17,3,15,11,1,7,5,9, 12,4,6,14,8,18,16,2,10];
+// DGV-Tabelle Herren gelb: CR 68,9 / Slope 120 / Par 72
+const DEF_CFG = {title:"Rydercup 2027", date:"2027-09-18", cr:68.9, slope:120, par:72, maxSvg:null, amStart:"08:20", pmStart:"13:30", step:10, flights:4, holder:"g"};
+const LS_KEY = "rydercup-gernsheim-v1";
+
+const S = {mode:"loading", db:null, user:null, canWrite:true, canAdmin:true, canScore:true, isOwner:false, uid:null,
+  cfg:{...DEF_CFG}, players:{}, lineup:{}, scores:{}, claims:{}, approvals:{}, profiles:{}, contacts:{}, budget:{}, me:null, role:3,
+  tab:"stand", pending:false, confirmDel:null};
+
+/* ---------- Rollen: 1 Spieler (ansehen), 2 Scorer (Ergebnisse eintragen), 3 Admin (Spieler, Aufstellung, Einstellungen) ----------
+   Der Besitzer der App (Jacques Casez) ist immer Admin und bestätigt als Einziger die Konto-Zuordnungen (roles/<Konto-ID>).
+   Scorer- und Admin-Rechte wirken erst nach dieser Bestätigung; bis dahin gilt die bestätigte (oder die Spieler-)Rolle. */
+const ROLE_NAMES = {1:"Spieler", 2:"Scorer", 3:"Admin"};
+const normName = s => String(s || "").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim();
+const isMaster = p => !!p && normName(p.name) === "jacques casez";
+const roleOf = p => isMaster(p) ? 3 : (+(p && p.role) || 1);
+const approvalOf = (uid, pid) => { const a = uid && S.approvals[uid]; return a && a.pid === pid ? (+a.role || 1) : 0; };
+/* Ansichten: Spieler, Scorer, Admin. Admins (und der Besitzer) können zwischen den drei Ansichten wechseln, um die App so zu
+   sehen wie die anderen Rollen. In der Scorer-Ansicht wählt der Admin, als welcher Scorer er schaut (S.viewAs). */
+const VIEWS = {admin:"Admin", scorer:"Scorer", spieler:"Spieler"};
+// Gewählte Ansicht je Konto merken (nicht je Browser): sonst übernimmt ein zweites Konto im selben Browser z. B. „Spieler“
+const viewKey = () => LS_KEY + "-view-" + (S.uid || "local");
+function loadView(){ try{ S.view = localStorage.getItem(viewKey()) || "admin"; S.viewAs = localStorage.getItem(viewKey() + "-as") || null; }catch(e){ S.view = "admin"; } }
+S.view = "admin";
+try{ localStorage.removeItem(LS_KEY + "-view"); localStorage.removeItem(LS_KEY + "-viewas"); }catch(e){}   // alter, kontoübergreifender Schlüssel
+function recomputeRole(){
+  let r = 3, canW = true;
+  if (S.mode === "live"){
+    // Besitzer: Konto automatisch mit „Jacques Casez“ verknüpfen
+    if (S.isOwner && S.uid && S.loaded && !S.claims[S.uid] && !S._autoClaimed && S.canWrite){
+      const jc = Object.entries(S.players).find(([, p]) => isMaster(p));
+      if (jc){ S._autoClaimed = true; writeClaim(jc[0]); }
+    }
+    const pid = S.uid && S.claims[S.uid] ? S.claims[S.uid].pid : null;
+    S.me = pid && S.players[pid] ? {id:pid, ...S.players[pid]} : null;
+    r = 1;
+    if (S.isOwner) r = 3;
+    else if (S.me){ const want = roleOf(S.me); r = want === 1 ? 1 : Math.max(1, Math.min(want, approvalOf(S.uid, S.me.id))); }
+    canW = S.canWrite;
+  }
+  S.realRole = r;
+  S.realAdmin = r === 3 && canW;
+  if (!S.realAdmin || !VIEWS[S.view]) S.view = "admin";
+  // Kontaktdaten (E-Mail, Handy) nur für Admins laden; die Datenbank-Regel lässt sie ohnehin nur Bearbeiter lesen
+  if (S.realAdmin && !S._conSub && S.db){ S._conSub = S.db.collection("contacts").onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = plain(d.data()); }); S.contacts = o; render(); }, () => {}); }
+  // Budget: nur Admins (Datenbank-Regel „budget“: lesen ab Bearbeiter, schreiben nur Besitzer)
+  if (S.realAdmin && !S._budSub && S.db){ S._budSub = S.db.collection("budget").onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = plain(d.data()); }); S.budget = o; render(); }, () => {}); }
+  if (S.realAdmin && S.view !== "admin"){
+    S.role = S.view === "scorer" ? 2 : 1;
+    S.canAdmin = false; S.canScore = S.view === "scorer";
+    return;
+  }
+  S.role = r;
+  S.canAdmin = r === 3 && canW;
+  S.canScore = r >= 2 && canW;
+}
+const previewing = () => S.realAdmin && S.view !== "admin";
+// Spieler, aus dessen Sicht gerade geschaut wird (Scorer-Ansicht: der gewählte Scorer; sonst das eigene Konto)
+function viewMe(){
+  if (previewing() && S.view === "scorer"){ const p = S.players[S.viewAs]; return p ? {id:S.viewAs, ...p} : null; }
+  return S.me;
+}
+function scorerCandidates(){
+  const des = [...new Set(matchList().map(flightScorer).filter(Boolean))];
+  return des.length ? des : Object.keys(S.players).filter(id => roleOf(S.players[id]) === 2);
+}
+function setView(v, as){
+  S.view = v; if (as !== undefined) S.viewAs = as || null;
+  if (v === "scorer" && !S.players[S.viewAs]) S.viewAs = scorerCandidates()[0] || null;
+  try{ localStorage.setItem(viewKey(), v); if (S.viewAs) localStorage.setItem(viewKey() + "-as", S.viewAs); }catch(e){}
+  S.pick = null; S.confirmDel = null; recomputeRole(); render();
+}
+const rolePending = () => S.mode === "live" && !S.isOwner && !previewing() && !!S.me && roleOf(S.me) > S.role;
+function writeClaim(pid){
+  if (S.mode !== "live" || !S.uid) return;
+  const doc = {pid, at:Date.now()}; S.claims = {...S.claims, [S.uid]:doc}; recomputeRole();
+  serial("claim", () => S.db.doc("claims/" + S.uid).set(doc));
+}
+function pendingApprovals(){
+  return Object.entries(S.claims).filter(([uid]) => uid !== S.uid).map(([uid, c]) => ({uid, pid:c.pid, p:S.players[c.pid]}))
+    .filter(x => x.p && approvalOf(x.uid, x.pid) !== roleOf(x.p));
+}
+async function loadProfiles(){
+  if (!S.user || !S.isOwner) return;
+  const ids = Object.keys(S.claims).filter(id => !(id in S.profiles)); if (!ids.length) return;
+  ids.forEach(id => { S.profiles[id] = ""; });
+  try{ const ps = await S.user.profiles(ids); for (const id of ids) S.profiles[id] = (ps && ps[id] && ps[id].name) || ""; render(); }catch(e){}
+}
+
+/* ---------- Helpers ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const xround = x => Math.sign(x) * Math.round(Math.abs(x) + 1e-9);          // Excel RUNDEN(x;0)
+const num = (x, d=1) => (x == null || isNaN(x)) ? "–" : Number(x).toLocaleString("de-DE", {minimumFractionDigits:d, maximumFractionDigits:d});
+// Plus-Handicaps werden wie in der DGV-Tabelle negativ geführt (z. B. HCPI -1,3 → SVG -4)
+const fmtHcpi = h => h == null || isNaN(h) ? "–" : num(h);
+const fmtSvg = v => v == null ? "–" : String(v);
+function parseHcpi(s){ s = String(s ?? "").trim().replace(",", "."); if (!s) return null; const plus = s.startsWith("+"); const v = parseFloat(s.replace("+","")); if (isNaN(v)) return null; return plus ? -Math.abs(v) : v; }
+function addMin(hhmm, m){ const [h, mi] = String(hhmm || "08:00").split(":").map(Number); const t = h*60 + mi + m; return String(Math.floor(t/60)).padStart(2,"0") + ":" + String(t%60).padStart(2,"0"); }
+function fmtDate(iso){ try{ const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("de-DE", {weekday:"long", day:"2-digit", month:"2-digit", year:"numeric"}); }catch(e){ return iso; } }
+let toastT; function toast(msg){ let t = document.querySelector(".toast"); if (!t){ t = document.createElement("div"); t.className = "toast"; t.setAttribute("role","status"); document.body.appendChild(t); } t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600); }
+
+/* ---------- Vorgaben ---------- */
+// Spielvorgabe (WHS): HCPI × Slope/113 + (CR − Par), gerundet; optional Deckel
+function calcSvg(h){ const c = S.cfg; if (h == null) return null; let v = xround(h * Number(c.slope) / 113 + (Number(c.cr) - Number(c.par))); if (c.maxSvg != null && c.maxSvg !== "" && v > Number(c.maxSvg)) v = Number(c.maxSvg); return v; }
+function svgOf(p){ if (!p) return null; if (p.svg != null && p.svg !== "") return Number(p.svg); return calcSvg(p.hcpi); }
+// Chapman-Vierer: besserer HCPI im Team 60 %, schlechterer 40 %; RUNDEN((a*0,6)+(b*0,4);0)
+function teamHcp(ids){
+  const ps = ids.map(id => S.players[id]).filter(Boolean);
+  if (ps.length < 2) return null;
+  ps.sort((a, b) => (a.hcpi ?? 99) - (b.hcpi ?? 99));
+  const a = svgOf(ps[0]), b = svgOf(ps[1]);
+  return {best:ps[0], worse:ps[1], a, b, raw:a*0.6 + b*0.4, val:xround(a*0.6 + b*0.4)};
+}
+function strokesOnHole(n, hole){ if (!n || n <= 0) return 0; const si = SI[hole]; return Math.floor(n / 18) + (si <= n % 18 ? 1 : 0); }
+
+/* ---------- Matches ---------- */
+function matchList(){
+  const c = S.cfg, out = [];
+  // Tee Times: manuell je Flight (cfg.times.am1 … pm4); ohne Eintrag Startzeit + Abstand aus den Einstellungen
+  const tt = (k, base, f) => (c.times && /^\d{2}:\d{2}$/.test(c.times[k] || "")) ? c.times[k] : addMin(base, (f-1) * (c.step || 10));
+  for (let f = 1; f <= (c.flights || 4); f++) out.push({id:"am" + f, kind:"vierer", flight:f, time:tt("am" + f, c.amStart, f)});
+  for (let f = 1; f <= (c.flights || 4); f++) for (const s of ["a","b"]) out.push({id:"pm" + f + s, kind:"einzel", flight:f, slot:s, time:tt("pm" + f, c.pmStart, f)});
+  return out;
+}
+function lineupOf(id){ const l = S.lineup[id] || {}; const o = {g:(l.g || []).slice(), i:(l.i || []).slice()}; if (l.scorer) o.scorer = l.scorer; return o; }
+/* Flight-Scorer: je Flight ein Spieler des Flights. Vierer: im Lineup des Matches; Einzel: im Lineup von Einzel 1 (gilt für beide Einzel des Flights) */
+const flightDocId = m => m.kind === "vierer" ? m.id : "pm" + m.flight + "a";
+function flightPlayers(m){
+  const ids = m.kind === "vierer" ? [m.id] : ["pm" + m.flight + "a", "pm" + m.flight + "b"];
+  return ids.flatMap(id => { const l = lineupOf(id); return [...l.g, ...l.i]; }).filter(Boolean);
+}
+function flightScorer(m){ const pid = (S.lineup[flightDocId(m)] || {}).scorer; return pid && S.players[pid] && flightPlayers(m).includes(pid) ? pid : null; }
+// Wer darf scoren? Admins alle Flights; ein Scorer ausschließlich den Flight, für den er eingeteilt ist
+const isScoreAdmin = () => S.realAdmin && S.view === "admin";
+function myFlight(m){ const me = viewMe(); return !!me && flightScorer(m) === me.id; }
+// Rydercup gestartet? (Einstellungen → „Rydercup starten“). Scorer können erst danach eintragen; Admins jederzeit (z. B. zum Testen)
+const isLive = () => !!(S.cfg.live && S.cfg.live.on);
+function canScoreMatch(m){
+  if (!S.canScore) return false;
+  if (isScoreAdmin()) return true;
+  return isLive() && myFlight(m);
+}
+function handicapInfo(m){
+  const l = lineupOf(m.id);
+  if (m.kind === "vierer"){
+    const tg = teamHcp(l.g.filter(Boolean)), ti = teamHcp(l.i.filter(Boolean));
+    if (!tg || !ti) return {ready:false, tg, ti};
+    const d = tg.val - ti.val; // Excel: Vorgabe = F − N
+    return {ready:true, tg, ti, gVal:tg.val, iVal:ti.val, diff:Math.abs(d), recv: d > 0 ? "g" : d < 0 ? "i" : null};
+  }
+  const pg = S.players[l.g[0]], pi = S.players[l.i[0]];
+  if (!pg || !pi) return {ready:false, pg, pi};
+  const a = svgOf(pg), b = svgOf(pi), d = a - b;
+  return {ready:true, pg, pi, gVal:a, iVal:b, diff:Math.abs(d), recv: d > 0 ? "g" : d < 0 ? "i" : null};
+}
+function status(m){
+  const sc = S.scores[m.id] || {}, man = sc.manual;
+  if (man && man.w){
+    const pts = man.w === "g" ? {g:1, i:0} : man.w === "i" ? {g:0, i:1} : {g:.5, i:.5};
+    const txt = man.w === "h" ? "Geteilt" : (man.w === "g" ? "GER " : "INT ") + (man.txt || "gewinnt");
+    return {state:"done", lead:man.w, txt, pts, d:0, thru:18, manual:true, res: man.w === "h" ? "A/S" : (man.txt || "Sieg")};
+  }
+  const h = sc.h || {}; let d = 0, last = 0, cnt = 0;
+  const run = [];
+  for (let k = 1; k <= 18; k++){
+    const r = h[k];
+    if (r){ cnt++; last = k; if (r === "g") d++; else if (r === "i") d--; }
+    run.push(r ? d : null);
+  }
+  if (!cnt) return {state:"open", lead:null, txt:"Noch nicht gestartet", pts:{g:0, i:0}, d:0, thru:0, run};
+  const left = 18 - last, ad = Math.abs(d), lead = d > 0 ? "g" : d < 0 ? "i" : null, tn = lead === "g" ? "GER" : "INT";
+  if (ad > left){ const res = left ? ad + "&" + left : ad + " UP"; return {state:"done", lead, txt: tn + " gewinnt " + res, res, pts: lead === "g" ? {g:1, i:0} : {g:0, i:1}, d, thru:last, run}; }
+  if (last === 18 && d === 0) return {state:"done", lead:"h", txt:"Geteilt (A/S)", res:"A/S", pts:{g:.5, i:.5}, d, thru:18, run};
+  const dormie = ad && ad === left ? " · Dormie" : "";
+  return {state:"live", lead, txt:(lead ? tn + " " + ad + " UP" : "All Square") + " nach " + last + dormie, res: lead ? ad + " UP" : "A/S", pts:{g:0, i:0}, d, thru:last, run};
+}
+function totals(){
+  let g = 0, i = 0, pg = 0, pi = 0, open = 0;
+  for (const m of matchList()){
+    const st = status(m);
+    if (st.state === "done"){ g += st.pts.g; i += st.pts.i; pg += st.pts.g; pi += st.pts.i; }
+    else { open++; if (st.state === "live"){ if (st.lead === "g") pg++; else if (st.lead === "i") pi++; else { pg += .5; pi += .5; } } }
+  }
+  return {g, i, pg, pi, open, total:matchList().length};
+}
+const fmtPts = p => (p % 1 ? Math.floor(p) + "½" : String(p)).replace(/^0½$/, "½");
+function names(ids){ return ids.map(id => S.players[id]?.name).filter(Boolean).join(" / ") || "—"; }
+
+/* ---------- Persistence ---------- */
+const queues = {};
+function serial(key, fn){ const p = (queues[key] || Promise.resolve()).then(fn).catch(e => { console.error(e); toast(e && e.code === "invalid_argument" ? "Keine Schreibrechte für diese Änderung." : "Speichern fehlgeschlagen – bitte erneut versuchen."); }); queues[key] = p; return p; }
+function saveLocal(){ if (S.mode === "live") return; try{ localStorage.setItem(LS_KEY, JSON.stringify({cfg:S.cfg, players:S.players, lineup:S.lineup, scores:S.scores, contacts:S.contacts, budget:S.budget})); }catch(e){} }
+const plain = o => JSON.parse(JSON.stringify(o));
+function writeDoc(coll, id, data){
+  if (S.mode !== "live"){ saveLocal(); return; }
+  serial(coll + "/" + id, () => data == null ? S.db.collection(coll).doc(id).delete() : S.db.collection(coll).doc(id).set(plain(data)));
+}
+function saveCfg(){ if (S.mode !== "live"){ saveLocal(); return; } serial("cfg", () => S.db.doc("config/main").set(plain(S.cfg))); }
+
+async function start(){
+  let db = null, user = null;
+  try{ if (window.claude && typeof window.claude.use === "function") [db, user, S.assets] = await Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("assets")]); }catch(e){}
+  if (!db){
+    S.mode = "local";
+    try{ const d = JSON.parse(localStorage.getItem(LS_KEY) || "null"); if (d){ S.cfg = {...DEF_CFG, ...(d.cfg || {})}; S.players = d.players || {}; S.lineup = d.lineup || {}; S.scores = d.scores || {}; S.contacts = d.contacts || {}; S.budget = d.budget || {}; } }catch(e){}
+    loadView(); recomputeRole(); render(); return;
+  }
+  S.db = db; S.user = user; S.mode = "live";
+  if (user){
+    try{ const w = await user.can("data.write"); if (w === false) S.canWrite = false; }catch(e){}
+    try{ S.isOwner = !!(await user.isOwner()); }catch(e){}
+    try{ S.uid = await user.id(); }catch(e){}
+    loadView();
+  }
+  recomputeRole(); render();
+  const seen = {}; let timer = setTimeout(() => { if (S.mode === "live" && !seen.ok){ S.stale = true; render(); } }, 10000);
+  const settle = k => { seen[k] = true; if (seen.players && seen.claims) S.loaded = true; if (seen.cfg && seen.players && seen.lineup && seen.scores && seen.claims){ seen.ok = true; S.stale = false; clearTimeout(timer); } };
+  const fail = e => { console.error(e); if (e && e.code === "revoked") S.canWrite = false; clearTimeout(timer); recomputeRole(); render(); };
+  db.doc("config/main").onSnapshot(s => { S.cfg = {...DEF_CFG, ...(s.exists ? plain(s.data()) : {})}; if (!s.metadata.fromCache) settle("cfg"); render(); }, fail);
+  for (const [coll, key] of [["players","players"],["lineup","lineup"],["scores","scores"],["claims","claims"],["roles","approvals"]]){
+    db.collection(coll).onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = plain(d.data()); }); S[key] = o; if (!s.metadata.fromCache) settle(key); recomputeRole(); render(); if (key === "claims") loadProfiles(); }, coll === "roles" ? () => {} : fail);
+  }
+}
+
+/* ---------- Rendering ---------- */
+function render(){
+  const ae = document.activeElement;
+  if (ae && ae.closest && ae.closest("#app") && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)){ S.pending = true; renderBoard(); return; }
+  S.pending = false;
+  const h = (location.hash || "#stand").slice(1);
+  const ownerAdmin = S.isOwner && !previewing();
+  // Admin-Bereich: Kader, Einstellungen, Rollen (Rollen bestätigt nur der Besitzer)
+  const adminArea = S.canAdmin || ownerAdmin;
+  // Admin-Bereich: Vormittag, Nachmittag (Aufstellung), Kader, Einstellungen, Rollen
+  const tabs = ["stand"].concat(S.canScore ? ["scoring"] : []).concat(adminArea ? ["vormittag","nachmittag","spieler","budget","einstellungen"] : []).concat(ownerAdmin ? ["rollen"] : []);
+  document.getElementById("tab-budget").hidden = !adminArea; document.getElementById("tab-vm").hidden = !adminArea; document.getElementById("tab-nm").hidden = !adminArea;
+  S.tab = tabs.includes(h) ? h : (S.view === "scorer" && S.canScore ? "scoring" : "stand");
+  const rl = document.getElementById("tab-rollen"), st = document.getElementById("tab-einstellungen");
+  rl.hidden = !ownerAdmin; st.hidden = !adminArea;
+  document.getElementById("tab-kader").hidden = !adminArea; document.getElementById("tab-adm").hidden = !adminArea;
+  document.getElementById("tab-scoring").hidden = !S.canScore;
+  renderViewSwitch();
+  const np = ownerAdmin ? pendingApprovals().length : 0; rl.textContent = "Rollen" + (np ? " (" + np + ")" : "");
+  document.querySelectorAll("#tabs a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + S.tab ? "page" : "false"));
+  renderBoard();
+  const app = document.getElementById("app");
+  const y = window.scrollY;
+  app.innerHTML = (S.stale ? `<div class="card small muted">Die gemeinsamen Daten sind gerade nicht erreichbar. Angezeigt wird der letzte bekannte Stand.</div>` : "")
+    + (S.mode === "local" ? `<div class="card small muted">Lokaler Modus: Eingaben werden nur in diesem Browser gespeichert.</div>` : "")
+    + whoBar()
+    + ({stand:viewStand, vormittag:() => viewSession("vierer"), nachmittag:() => viewSession("einzel"), scoring:viewScoring, spieler:viewPlayers, budget:viewBudget, einstellungen:viewSettings, rollen:viewRoles}[S.tab])();
+  window.scrollTo(0, y);
+  addTopScrollbars();
+}
+// Zusätzliche Scroll-Leiste oberhalb jeder Tabelle, die breiter als der Bildschirm ist (mit der unteren gekoppelt) – wie in „The Cup“
+function addTopScrollbars(){
+  try{
+    // die obere Leiste klebt direkt unter der (ebenfalls klebenden) Punktestand-Kopfzeile
+    const hb = document.querySelector("header.board"); if (hb) document.documentElement.style.setProperty("--hdr", hb.offsetHeight + "px");
+    document.querySelectorAll("#app .tbl, #app .sc").forEach(w => {
+      let prev = w.previousElementSibling;
+      while (prev && prev.classList && (prev.classList.contains("topscroll") || prev.classList.contains("swipehint"))){ const q = prev.previousElementSibling; prev.remove(); prev = q; }
+      const over = w.scrollWidth > w.clientWidth + 2;
+      w.classList.toggle("sx", over);
+      if (!over){ w.classList.remove("sl", "sr"); return; }
+      // Rand-Verlauf links/rechts zeigt an, dass es seitlich weitergeht
+      const edges = () => { w.classList.toggle("sl", w.scrollLeft > 2); w.classList.toggle("sr", w.scrollLeft + w.clientWidth < w.scrollWidth - 2); };
+      if (!w._edges){ w._edges = true; w.addEventListener("scroll", edges, {passive:true}); }
+      edges();
+      const hint = document.createElement("div"); hint.className = "swipehint"; hint.textContent = "← Tabelle seitlich wischen →";
+      w.parentNode.insertBefore(hint, w);
+      const top = document.createElement("div"); top.className = "topscroll"; top.setAttribute("aria-hidden", "true");
+      const inner = document.createElement("div"); inner.style.width = w.scrollWidth + "px"; top.appendChild(inner);
+      w.parentNode.insertBefore(top, w);
+      const sync = (from, to) => () => { if (Math.abs(to.scrollLeft - from.scrollLeft) > 1) to.scrollLeft = from.scrollLeft; };
+      top.addEventListener("scroll", sync(top, w), {passive:true}); w.addEventListener("scroll", sync(w, top), {passive:true});
+      top.scrollLeft = w.scrollLeft;
+    });
+  }catch(e){}
+}
+let _tsT; window.addEventListener("resize", () => { clearTimeout(_tsT); _tsT = setTimeout(addTopScrollbars, 150); });
+// Ansichts-Umschalter (nur Admins): Admin · Scorer · Spieler; in der Scorer-Ansicht zusätzlich: als welcher Scorer
+function renderViewSwitch(){
+  const box = document.getElementById("vsw"); box.hidden = !S.realAdmin; if (!S.realAdmin) return;
+  if (box.contains(document.activeElement)) return;
+  const cands = scorerCandidates();
+  const as = S.view === "scorer" ? `<select id="vsw-as" data-act="viewas" aria-label="Als Scorer">${cands.length ? cands.map(id => `<option value="${esc(id)}" ${id === S.viewAs ? "selected" : ""}>als ${esc(S.players[id].name)}</option>`).join("") : `<option value="">kein Scorer eingeteilt</option>`}</select>` : "";
+  box.innerHTML = `<span class="small muted">Ansicht</span><div class="seg" role="group" aria-label="Ansicht wählen">${Object.entries(VIEWS).map(([k, v]) => `<button type="button" class="btn ${S.view === k ? "primary" : ""}" data-act="view" data-v="${k}" aria-pressed="${S.view === k}">${v}</button>`).join("")}</div>${as}`;
+}
+function whoBar(){
+  if (previewing()){
+    const vm = viewMe();
+    const txt = S.view === "spieler" ? "So sehen <b>Spieler</b> die App: Live-Stand und Aufstellungen, ohne Bearbeitung."
+      : vm ? `So sieht <b>${esc(vm.name)}</b> als <b>Scorer</b> die App: nur der eigene Flight im Scoring.` : "Scorer-Ansicht: Es ist noch kein Spieler als Scorer eingeteilt.";
+    return `<div class="who prev small"><span>👁 Vorschau – ${txt} Änderungen hier werden gespeichert.</span><button class="btn small" data-act="view" data-v="admin">Zurück zur Admin-Ansicht</button></div>`;
+  }
+  if (S.mode !== "live") return "";
+  if (!S.uid) return `<div class="who small muted">Du siehst die App als Gast – zum Scoren bitte bei claude.ai anmelden.</div>`;
+  if (S.me){
+    const noWrite = !S.canWrite && roleOf(S.me) > 1;
+    const pend = noWrite ? ` · <span class="chip o">Als ${ROLE_NAMES[roleOf(S.me)]} eingetragen, aber dein Konto hat beim Teilen nur Leserechte – Jacques Casez muss dich auf „Bearbeiter“ stellen, danach die Seite neu laden</span>`
+      : rolePending() ? ` · <span class="chip o">${ROLE_NAMES[roleOf(S.me)]}-Rechte warten auf Bestätigung durch Jacques Casez</span>` : "";
+    const chg = S.canWrite && !S.isOwner ? ` <button class="btn small" data-act="unclaim">Nicht du?</button>` : "";
+    const mine = matchList().filter(m => flightScorer(m) === S.me.id && !(m.kind === "einzel" && m.slot === "b"))
+      .map(m => `<a href="#scoring">${m.kind === "vierer" ? "Vierer" : "Einzel"}-Flight ${m.flight} (${esc(m.time)} Uhr)</a>`);
+    const sc = mine.length && S.role >= 2 ? ` · Du scorest: ${mine.join(", ")}` : "";
+    return `<div class="who small"><span>Angemeldet als <b>${esc(S.me.name)}</b> · Rolle <b>${ROLE_NAMES[S.role]}</b>${sc}${pend}</span>${chg}</div>`;
+  }
+  if (!S.canWrite) return `<div class="who small muted">Du kannst die Live-Tabellen ansehen. Zum Scoren braucht dein Konto Bearbeitungsrechte.</div>`;
+  if (!Object.keys(S.players).length) return "";
+  const taken = new Set(Object.entries(S.claims).filter(([u]) => u !== S.uid).map(([, c]) => c.pid));
+  const opts = Object.entries(S.players).filter(([id]) => !taken.has(id)).sort((a, b) => a[1].name.localeCompare(b[1].name, "de"))
+    .map(([id, p]) => `<option value="${esc(id)}">${esc(p.name)} · ${p.team === "g" ? "Germany" : "International"}</option>`).join("");
+  return `<div class="who small"><label for="claim-sel"><b>Wer bist du?</b> Wähle deinen Namen – Scorer- und Admin-Rechte gelten nach Bestätigung durch Jacques Casez.</label>
+    <select id="claim-sel" data-act="claim"><option value="">— Namen wählen —</option>${opts}</select></div>`;
+}
+function viewRoles(){
+  const pend = pendingApprovals();
+  const pname = uid => S.profiles[uid] ? esc(S.profiles[uid]) : "Konto " + esc(uid.slice(0, 6));
+  const rows = Object.entries(S.claims).filter(([uid]) => uid !== S.uid).map(([uid, c]) => {
+    const p = S.players[c.pid]; if (!p) return "";
+    const want = roleOf(p), ok = approvalOf(uid, c.pid);
+    const state = ok === want ? `<span class="chip ${want === 3 ? "g" : want === 2 ? "i" : "o"}">${ROLE_NAMES[want]} bestätigt</span>` : `<span class="chip o">wartet${ok ? " (bisher " + ROLE_NAMES[ok] + ")" : ""}</span>`;
+    return `<tr><td>${pname(uid)}</td><td>${esc(p.name)}</td><td>${ROLE_NAMES[want]}</td><td>${state}</td>
+      <td class="row">${ok !== want ? `<button class="btn primary" data-act="approve" data-u="${esc(uid)}">Bestätigen</button>` : ""}<button class="btn danger" data-act="release" data-u="${esc(uid)}">Lösen</button></td></tr>`;
+  }).join("");
+  return `<div class="card"><h2>Rollen &amp; App-Zugang</h2>
+    <p class="small muted">Jeder wählt beim ersten Öffnen unter „Wer bist du?“ seinen Namen. Die Rolle (Spieler, Scorer, Admin) legst du im Reiter <a href="#spieler">Spieler</a> fest. Scorer- und Admin-Rechte wirken erst, wenn du die Zuordnung hier bestätigst. Wichtig: Scorer und Admins brauchen beim Teilen der App mindestens Bearbeitungsrechte („Kann verwenden“), Spieler reicht Ansehen.</p>
+    ${pend.length ? `<div class="give"><b>${pend.length}</b> Zuordnung${pend.length === 1 ? "" : "en"} warte${pend.length === 1 ? "t" : "n"} auf Bestätigung.</div>` : ""}
+    <div class="tbl"><table class="list"><thead><tr><th>Konto</th><th>Spieler</th><th>Rolle</th><th>Status</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="5" class="muted">Noch hat sich niemand zugeordnet.</td></tr>`}</tbody></table></div></div>`;
+}
+// Bei Gleichstand gewinnt der Vorjahressieger im Stechen → er braucht die Hälfte, der Herausforderer die Hälfte + ½
+function needOf(team){ const t = matchList().length; return S.cfg.holder === team ? t / 2 : t / 2 + 0.5; }
+function cupWinner(t){
+  if (t.g >= needOf("g") && (t.g > t.i || S.cfg.holder === "g")) return t.g === t.i ? "g-tie" : "g";
+  if (t.i >= needOf("i") && (t.i > t.g || S.cfg.holder === "i")) return t.g === t.i ? "i-tie" : "i";
+  return null;
+}
+function renderBoard(){
+  const t = totals();
+  document.getElementById("b-g").textContent = fmtPts(t.g);
+  document.getElementById("b-i").textContent = fmtPts(t.i);
+  const live = t.open && t.open < t.total;
+  document.getElementById("b-g-sub").textContent = live ? "Hochrechnung " + fmtPts(t.pg) : needOf("g") + " Punkte zum Sieg" + (S.cfg.holder === "g" ? " · Titelverteidiger" : "");
+  document.getElementById("b-i-sub").textContent = live ? "Hochrechnung " + fmtPts(t.pi) : needOf("i") + " Punkte zum Sieg" + (S.cfg.holder === "i" ? " · Titelverteidiger" : "");
+  // Titelzeile ganz oben: Veranstaltung · Wochentag, Datum · Platz (die Trennpunkte in Gold)
+  const tb = document.getElementById("tb-txt"), parts = [S.cfg.title || "Rydercup", fmtDate(S.cfg.date), "GC Gernsheim, Parkland"];
+  const tbKey = parts.join("|"); if (tb.dataset.k !== tbKey){ tb.dataset.k = tbKey; tb.innerHTML = parts.map(x => `<span>${esc(x)}</span>`).join(`<i aria-hidden="true">·</i>`); }
+  document.getElementById("meta").textContent = "";
+  // LIVE-Button: blinkt, solange der Rydercup läuft; sind alle Matches beendet, steht dort „FINAL“
+  const lb = document.getElementById("livebtn"), done = !t.open;
+  lb.hidden = !isLive() && !(S.cfg.live && S.cfg.live.at && done);
+  lb.classList.toggle("final", done); document.getElementById("livetxt").textContent = done ? "FINAL" : "LIVE";
+  for (const t of ["g","i"]){ const img = document.getElementById("logo-" + t), id = S.cfg["logo_" + t];
+    const ok = typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id); img.hidden = !ok; if (ok && img.getAttribute("src") !== "/_blob/" + id) img.src = "/_blob/" + id; }
+}
+
+function chip(st){
+  if (st.state === "open") return `<span class="chip o">offen</span>`;
+  const cls = st.lead === "g" ? "g" : st.lead === "i" ? "i" : "h";
+  return `<span class="chip ${cls} ${st.state === "live" ? "live" : ""}">${esc(st.txt)}</span>`;
+}
+
+function sessionPts(kind){
+  return matchList().filter(m => m.kind === kind).reduce((a, m) => { const s = status(m); a.g += s.pts.g; a.i += s.pts.i;
+    if (s.state === "live"){ a.live++; if (s.lead === "g") a.pg++; else if (s.lead === "i") a.pi++; else { a.pg += .5; a.pi += .5; } }
+    if (s.state === "done"){ a.done++; a.pg += s.pts.g; a.pi += s.pts.i; } return a; }, {g:0, i:0, pg:0, pi:0, live:0, done:0});
+}
+// Anzeigetafel im TV-Stil: links Germany, rechts International, Mitte Loch / F / Startzeit, unten der Punktestand
+function scoreboard(kind){
+  // Fußleiste: nur die Punkte dieser Spielform (Gesamtstand steht oberhalb der Tafeln)
+  const list = matchList().filter(m => m.kind === kind), p = sessionPts(kind);
+  const fg = p.g, fi = p.i;
+  const nm = ids => { const ns = ids.map(id => S.players[id]?.name).filter(Boolean); return ns.length ? ns.map(n => `<span>${esc(n)}</span>`).join("") : `<span class="tbd">offen</span>`; };
+  const rows = list.map(m => { const l = lineupOf(m.id), st = status(m);
+    const done = st.state === "done", live = st.state === "live", half = st.lead === "h" || (live && !st.lead);
+    const side = t => { const lead = st.lead === t, cls = done && lead ? "win " + t : live && lead ? "lead " + t : "";
+      const res = (lead || half) && st.state !== "open" ? `<b class="res">${esc(st.res)}</b>` : `<b class="res"></b>`;
+      return `<div class="sb-c ${t === "g" ? "l" : "r"} ${cls}">${res}<span class="nm">${nm(l[t])}</span></div>`; };
+    const mid = done ? "F" : live ? String(st.thru) : esc(m.time);
+    return `<div class="sb-r">${side("g")}<div class="sb-m ${live ? "on" : ""} ${!done && !live ? "t" : ""}" title="${done ? "Beendet" : live ? "Gespielt bis Loch " + st.thru : "Start " + esc(m.time) + " Uhr"}">${mid}</div>${side("i")}</div>`; }).join("");
+  const proj = p.live ? `<div class="sb-proj">Hochrechnung ${kind === "vierer" ? "Vormittag" : "Nachmittag"}: ${fmtPts(p.pg)} : ${fmtPts(p.pi)}</div>` : "";
+  return `<section class="sb" aria-label="${kind === "vierer" ? "Live-Stand Vormittag" : "Live-Stand Nachmittag"}">
+    <div class="sb-h"><div class="sb-t">Rydercup ${esc(String(S.cfg.date || "").slice(0, 4))}</div><div class="sb-t">${kind === "vierer" ? "Vormittag · Chapman-Vierer" : "Nachmittag · Einzel"}</div><div class="sb-s">GC Gernsheim · Parkland-Platz</div></div>
+    <div class="sb-cols"><span>Team Germany</span><span></span><span>Team International</span></div>
+    ${rows}
+    <div class="sb-gap" aria-hidden="true"></div>
+    <div class="sb-f"><div class="g">${fmtPts(fg)}</div><div class="i">${fmtPts(fi)}</div><span class="sb-fl">${kind === "vierer" ? "Vormittag" : "Nachmittag"}</span></div>
+    ${proj}
+    ${S.canScore ? `<a class="sb-link" href="#scoring" data-act="scsess" data-v="${kind}">Zum Scoring →</a>` : ""}</section>`;
+}
+function viewStand(){
+  const t = totals();
+  if (!Object.keys(S.players).length) return `<div class="empty"><h2>Noch keine Spieler angelegt</h2><p>Ein Admin legt unter <a href="#spieler">Spieler</a> die Teams mit HCPI an und stellt dann die Flights für Vormittag und Nachmittag auf.</p></div>`;
+  const gw = (t.g / t.total) * 100, iw = (t.i / t.total) * 100, holder = S.cfg.holder === "i" ? "Team International" : "Team Germany";
+  const w = cupWinner(t);
+  // Sieger-Banner: groß, in der Teamfarbe, mit Logo, Pokal und Endstand
+  let winner = "";
+  if (w){
+    const tm = w[0], name = tm === "g" ? "Team Germany" : "Team International", tie = w.endsWith("tie");
+    const logo = S.cfg["logo_" + tm], okLogo = typeof logo === "string" && /^[A-Za-z0-9_-]+$/.test(logo);
+    const decided = t.open ? `Vorzeitig entschieden · ${t.open} Match${t.open === 1 ? "" : "es"} noch offen` : "Endstand";
+    winner = `<section class="champ ${tm}" role="status" aria-label="${name} gewinnt den Rydercup ${esc(String(S.cfg.date || "").slice(0, 4))}">
+      <div class="champ-l">${okLogo ? `<img src="/_blob/${logo}" alt="Logo ${name}">` : `<span class="cup" aria-hidden="true">🏆</span>`}</div>
+      <div class="champ-c"><div class="champ-eye">🏆 Sieger Rydercup ${esc(String(S.cfg.date || "").slice(0, 4))} · GC Gernsheim</div>
+        <div class="champ-name">${name}</div>
+        <div class="champ-sub">gewinnt den Rydercup${tie ? ` im Stechen <span class="champ-tie">als Vorjahressieger</span>` : ""}</div></div>
+      <div class="champ-r"><div class="champ-score"><span class="${tm === "g" ? "w" : ""}">${fmtPts(t.g)}</span><i>:</i><span class="${tm === "i" ? "w" : ""}">${fmtPts(t.i)}</span></div><div class="champ-dec">${decided}</div></div>
+    </section>`;
+  }
+  // Vormittag zuerst; sobald die Einzel laufen, steht die Nachmittags-Tabelle oben
+  const pmStarted = sessionPts("einzel").live + sessionPts("einzel").done > 0;
+  // feste Reihenfolge: Vormittag links (bzw. oben), Nachmittag rechts (bzw. darunter)
+  const boards = scoreboard("vierer") + scoreboard("einzel");
+  // Gesamtstand des Rydercup (Vierer + Einzel) oberhalb der beiden Tafeln – nach der Entscheidung zeigt ihn das Sieger-Banner
+  const am = sessionPts("vierer"), pm = sessionPts("einzel");
+  const total = winner ? "" : `<section class="tot" aria-label="Gesamtstand Rydercup">
+    <div class="tot-h">Gesamtstand Rydercup ${esc(String(S.cfg.date || "").slice(0, 4))}</div>
+    <div class="tot-row"><div class="tot-t g"><span>Team Germany</span><b>${fmtPts(t.g)}</b></div><div class="tot-x">:</div><div class="tot-t i"><b>${fmtPts(t.i)}</b><span>Team International</span></div></div>
+    <div class="tot-split">Vormittag ${fmtPts(am.g)} : ${fmtPts(am.i)} · Nachmittag ${fmtPts(pm.g)} : ${fmtPts(pm.i)}${am.live + pm.live ? ` · Hochrechnung ${fmtPts(t.pg)} : ${fmtPts(t.pi)}` : ""}</div></section>`;
+  return `${winner}${total}
+    <div class="sb-grid">${boards}</div>
+    <p class="small muted">Sieg 1 Punkt, geteiltes Match ½ Punkt. Germany braucht ${needOf("g")}, International ${needOf("i")} Punkte – bei ${t.total / 2}:${t.total / 2} gewinnt im Stechen der Vorjahressieger (${holder}). Mitte: Startzeit, gespieltes Loch oder F (beendet).</p>`;
+}
+
+function playerOptions(team, sel, kind, mid, slotIdx){
+  const used = new Set();
+  for (const m of matchList()) if (m.kind === kind){ const l = lineupOf(m.id); for (const [j, id] of l[team].entries()) if (id && !(m.id === mid && j === slotIdx)) used.add(id); }
+  const ps = Object.entries(S.players).filter(([, p]) => p.team === team).sort((a, b) => (a[1].hcpi ?? 99) - (b[1].hcpi ?? 99));
+  return `<option value="">— Spieler wählen —</option>` + ps.map(([id, p]) => `<option value="${esc(id)}" ${id === sel ? "selected" : ""} ${used.has(id) ? "disabled" : ""}>${esc(p.name)} (${fmtHcpi(p.hcpi)} · SVG ${fmtSvg(svgOf(p))})${used.has(id) ? " – bereits gesetzt" : ""}</option>`).join("");
+}
+
+function sideBlock(m, team, info){
+  const l = lineupOf(m.id), label = team === "g" ? "Team Germany" : "Team International";
+  const n = m.kind === "vierer" ? 2 : 1;
+  let rows = "";
+  for (let j = 0; j < n; j++){
+    const id = l[team][j], p = S.players[id];
+    let pct = "";
+    if (m.kind === "vierer" && info){ const th = team === "g" ? info.tg : info.ti; if (th && p) pct = th.best === p ? " · 60 %" : " · 40 %"; }
+    if (S.canAdmin){
+      const picked = S.pick && S.players[S.pick] && S.players[S.pick].team === team;
+      rows += `<div class="slot ${p ? "full" : ""} ${picked ? "target" : ""}" data-drop="1" data-m="${m.id}" data-t="${team}" data-j="${j}" role="button" tabindex="0" aria-label="${label} Platz ${j+1}${p ? ": " + esc(p.name) : " frei"}">` +
+        (p ? `<span class="pchip ${team} ${S.pick === id ? "sel" : ""}" draggable="true" data-pid="${esc(id)}" data-act="pick"><span>${esc(p.name)}${flightScorer(m) === id ? `<span class="sbadge">Scorer</span>` : ""}</span><span class="hc">${fmtHcpi(p.hcpi)} · SVG ${fmtSvg(svgOf(p))}${pct}</span></span><button type="button" class="x" data-act="unslot" data-m="${m.id}" data-t="${team}" data-j="${j}" aria-label="${esc(p.name)} aus dem Flight nehmen">✕</button>`
+           : `<span class="ph">${picked ? "Hier einsetzen" : "Spieler hierher ziehen"}</span>`) + `</div>`;
+    }
+    else if (p) rows += `<div class="pl"><span class="nm">${esc(p.name)}${flightScorer(m) === id ? `<span class="sbadge">Scorer</span>` : ""}</span><span class="hc">HCPI ${fmtHcpi(p.hcpi)} · SVG ${fmtSvg(svgOf(p))}${pct}</span></div>`;
+    else rows += `<div class="pl"><span class="nm muted">noch offen</span></div>`;
+  }
+  let foot = "";
+  if (info && info.ready) foot = m.kind === "vierer"
+    ? `<div class="spread"><span class="small muted">Team-Vorgabe ${num((team === "g" ? info.tg : info.ti).raw, 1)} →</span><span class="teamhcp">${team === "g" ? info.gVal : info.iVal}</span></div>`
+    : `<div class="spread"><span class="small muted">Spielvorgabe 100 %</span><span class="teamhcp">${fmtSvg(team === "g" ? info.gVal : info.iVal)}</span></div>`;
+  return `<div class="side ${team}"><h3>${label}</h3>${rows}${foot}</div>`;
+}
+
+function scoreTable(m, info, st){
+  const sc = S.scores[m.id] || {}, h = sc.h || {};
+  const recv = info.ready ? info.recv : null, n = info.ready ? info.diff : 0;
+  const blocks = [[0, 9, "Loch 1–9"], [9, 18, "Loch 10–18"]];
+  const canTap = canScoreMatch(m) && info.ready && !(sc.manual && sc.manual.w);
+  return blocks.map(([a, b]) => {
+    const idx = [...Array(b - a).keys()].map(k => k + a);
+    const vg = team => idx.map(k => { const s = recv === team ? strokesOnHole(n, k) : 0; return `<td>${s ? `<span class="dots" title="${s} Schlag">${"●".repeat(s)}</span>` : ""}</td>`; }).join("");
+    const res = idx.map(k => { const r = h[k+1];
+      // nach Entscheidung des Matches sind die restlichen Löcher gesperrt (zum Korrigieren das letzte Loch zurücknehmen)
+      const open = canTap && !(st.state === "done" && k + 1 > st.thru);
+      const btn = (v, lab, title) => `<button type="button" class="${r === v ? "on " + v : ""}" data-act="hole" data-m="${m.id}" data-k="${k+1}" data-v="${v}" aria-pressed="${r === v}" title="${title}" ${open ? "" : "disabled"}>${lab}</button>`;
+      return `<td><div class="hb">${btn("g","GER","Loch " + (k+1) + ": Germany gewinnt")}${btn("h","=","Loch " + (k+1) + ": geteilt")}${btn("i","INT","Loch " + (k+1) + ": International gewinnt")}</div></td>`; }).join("");
+    // Verlauf; am entscheidenden Loch steht das Endergebnis (z. B. 3&2), danach „–“
+    const run = idx.map(k => {
+      if (st.state === "done" && !st.manual && k + 1 === st.thru) return `<td class="fin ${st.lead}">${esc(st.res)}</td>`;
+      if (st.state === "done" && !st.manual && k + 1 > st.thru) return `<td class="muted">–</td>`;
+      const d = st.run ? st.run[k] : null; if (d == null) return `<td></td>`; return d === 0 ? `<td>AS</td>` : `<td class="${d > 0 ? "g" : "i"}">${Math.abs(d)}${d > 0 ? "▲" : "▼"}</td>`; }).join("");
+    const sumPar = idx.reduce((s, k) => s + PAR[k], 0);
+    return `<div class="sc"><table class="holes"><thead><tr><th>${b === 9 ? "Loch" : "Loch"}</th>${idx.map(k => `<th>${k+1}</th>`).join("")}</tr></thead><tbody>
+      <tr class="par"><td>Par (${sumPar})</td>${idx.map(k => `<td>${PAR[k]}</td>`).join("")}</tr>
+      <tr class="si"><td>Hcp</td>${idx.map(k => `<td>${SI[k]}</td>`).join("")}</tr>
+      <tr class="vg g"><td>Vorgabe GER</td>${vg("g")}</tr>
+      <tr class="vg i"><td>Vorgabe INT</td>${vg("i")}</tr>
+      <tr class="res"><td>Lochgewinner</td>${res}</tr>
+      <tr class="run"><td>Verlauf</td>${run}</tr>
+    </tbody></table></div>`;
+  }).join("");
+}
+
+// Scorer des Flights: Admins wählen einen Spieler des Flights; bei den Einzeln gilt er für beide Matches des Flights
+function scorerRow(m){
+  const sid = flightScorer(m), sp = sid ? S.players[sid] : null;
+  const both = m.kind === "einzel" ? " (für beide Einzel dieses Flights)" : "";
+  if (m.kind === "einzel" && m.slot === "b") return `<div class="scorer small">✎ Scorer: <b>${sp ? esc(sp.name) : "noch nicht eingeteilt"}</b> <span class="muted">– wird bei Einzel 1 festgelegt</span></div>`;
+  if (!S.canAdmin) return `<div class="scorer small">✎ Scorer${both}: <b>${sp ? esc(sp.name) : "noch nicht eingeteilt"}</b></div>`;
+  const ids = [...new Set(flightPlayers(m))];
+  if (!ids.length) return `<div class="scorer small muted">✎ Scorer: erst Spieler in den Flight setzen, dann einen davon als Scorer wählen.</div>`;
+  const opts = `<option value="">— kein Scorer —</option>` + ids.map(id => { const p = S.players[id]; return `<option value="${esc(id)}" ${id === sid ? "selected" : ""}>${esc(p.name)} · ${p.team === "g" ? "GER" : "INT"}${roleOf(p) >= 2 ? "" : " (wird Scorer)"}</option>`; }).join("");
+  const pend = sp && S.mode === "live" && !isMaster(sp) && !Object.entries(S.claims).some(([u, c]) => c.pid === sid && approvalOf(u, sid) >= 2)
+    ? ` <span class="chip o">Rechte wirken nach Bestätigung unter „Rollen“</span>` : "";
+  return `<div class="scorer small"><label for="fs-${m.id}">✎ Scorer${both}</label><select id="fs-${m.id}" data-act="fscorer" data-m="${flightDocId(m)}">${opts}</select>${pend}</div>`;
+}
+// Vorgabe-Zeile: gut sichtbar in der Farbe des Teams, das die Schläge erhält, mit den betroffenen Löchern
+function giveLine(info){
+  if (!info.ready) return `<div class="give muted">Vorgabe wird berechnet, sobald beide Seiten aufgestellt sind.</div>`;
+  if (!info.recv) return `<div class="give2 h"><span class="gnum">0</span><div class="gtx"><b>Keine Vorgabeschläge</b><span>Gleiche Vorgabe ${info.gVal} : ${info.iVal} – es wird ohne Schläge gespielt.</span></div></div>`;
+  const n = info.diff, team = info.recv === "g" ? "Team Germany" : "Team International";
+  const holes = [...Array(18).keys()].filter(k => strokesOnHole(n, k)).sort((a, b) => SI[a] - SI[b]).map(k => k + 1);
+  const two = n > 18 ? [...Array(18).keys()].filter(k => strokesOnHole(n, k) === 2).map(k => k + 1) : [];
+  const where = n >= 18 ? `auf allen 18 Löchern${two.length ? `, zweiter Schlag auf Loch ${two.sort((a, b) => a - b).join(", ")}` : ""}`
+    : `auf Loch ${holes.slice().sort((a, b) => a - b).join(", ")} <span class="gsi">(Hcp 1–${n})</span>`;
+  return `<div class="give2 ${info.recv}" role="note"><span class="gnum">+${n}</span><div class="gtx"><b>${team} erhält ${n} ${n === 1 ? "Schlag" : "Schläge"}</b><span>${where}</span><span class="gcalc">Vorgabe GER ${info.gVal} · INT ${info.iVal} · Differenz ${n}</span></div></div>`;
+}
+// Aufstellung: eine Karte je Flight, die vier Flights untereinander (Einzel: beide Matches des Flights in einer Karte)
+function flightCard(kind, f){
+  const ms = matchList().filter(m => m.kind === kind && m.flight === f);
+  const body = ms.map(m => { const info = handicapInfo(m);
+    return `${kind === "einzel" ? `<div class="spread"><h3 class="sub-h">Einzel ${m.slot === "a" ? 1 : 2}</h3>${chip(status(m))}</div>` : ""}
+      <div class="sides">${sideBlock(m, "g", info)}${sideBlock(m, "i", info)}</div>${giveLine(info)}`; }).join(`<hr class="sep">`);
+  const key = (kind === "vierer" ? "am" : "pm") + f, manualT = !!(S.cfg.times && S.cfg.times[key]);
+  const tee = S.canAdmin
+    ? `<label class="tee" for="tt-${key}"><span>Tee Time</span><input type="time" id="tt-${key}" data-act="tee" data-k="${key}" value="${esc(ms[0].time)}" step="60"><span class="small muted">${manualT ? "manuell" : "Vorschlag"}</span></label>`
+    : `<span class="muted">· ${esc(ms[0].time)} Uhr</span>`;
+  return `<section class="card fcard" id="f-${kind}-${f}"><div class="spread"><h2 class="fh">Flight ${f} ${tee}</h2>${kind === "vierer" ? chip(status(ms[0])) : ""}</div>
+    ${body}${scorerRow(ms[0])}</section>`;
+}
+// Scoring: je Match die Scorekarte mit Vorgaben je Loch und Lochgewinnern
+function scoringCard(m){
+  const info = handicapInfo(m), st = status(m), sc = S.scores[m.id] || {}, l = lineupOf(m.id);
+  const title = m.kind === "vierer" ? `Flight ${m.flight} · ${m.time} Uhr` : `Flight ${m.flight} · ${m.time} Uhr · Einzel ${m.slot === "a" ? 1 : 2}`;
+  const sid = flightScorer(m), give = giveLine(info);
+  const man = sc.manual || {};
+  const manual = canScoreMatch(m) ? `<details ${man.w ? "open" : ""}><summary class="small">Ergebnis direkt eintragen (statt Loch für Loch)</summary><div class="manual" style="margin-top:8px">
+      <select id="man-w-${m.id}" data-act="man-w" data-m="${m.id}" aria-label="Sieger"><option value="">— kein direktes Ergebnis —</option><option value="g" ${man.w === "g" ? "selected" : ""}>Sieg Team Germany</option><option value="i" ${man.w === "i" ? "selected" : ""}>Sieg Team International</option><option value="h" ${man.w === "h" ? "selected" : ""}>Geteilt (A/S)</option></select>
+      <input id="man-t-${m.id}" data-act="man-t" data-m="${m.id}" placeholder="z. B. 3&amp;2 oder 1 UP" value="${esc(man.txt || "")}" style="width:140px" aria-label="Ergebnis">
+    </div></details>` : "";
+  const reset = canScoreMatch(m) && (sc.h && Object.keys(sc.h).length) ? (S.confirmDel === "sc-" + m.id
+      ? `<span class="row small"><span>Alle Lochergebnisse löschen?</span><button class="btn danger" data-act="reset-yes" data-m="${m.id}">Ja, löschen</button><button class="btn" data-act="cancel">Abbrechen</button></span>`
+      : `<button class="btn small" data-act="reset" data-m="${m.id}">Lochergebnisse zurücksetzen</button>`) : "";
+  return `<section class="card" id="m-${m.id}"><div class="spread"><h2>${esc(title)}</h2>${chip(st)}</div>
+    <div class="vsline"><span class="a">${esc(names(l.g))}</span><span class="x">vs</span><span class="b">${esc(names(l.i))}</span></div>
+    <div class="small muted">✎ Scorer: ${sid ? esc(S.players[sid].name) : "nicht eingeteilt"}</div>
+    ${give}
+    ${resultBanner(st)}
+    ${info.ready ? scoreTable(m, info, st) : `<div class="empty">Scoring ist möglich, sobald der Flight aufgestellt ist.</div>`}
+    <div class="spread">${manual}${reset}</div></section>`;
+}
+// Ergebnis groß über der Scorekarte: entschieden (3 & 2, 1 UP, A/S …) bzw. aktueller Stand
+const fmtRes = r => String(r || "").replace("&", " & ");
+function resultBanner(st){
+  if (st.state === "open") return "";
+  const team = st.lead === "g" ? "Team Germany" : st.lead === "i" ? "Team International" : "";
+  if (st.state === "done"){
+    if (st.lead === "h") return `<div class="rban h" role="status"><span class="rres">A/S</span><div><b>Match entschieden: geteilt</b><span>Je ½ Punkt für beide Teams</span></div></div>`;
+    return `<div class="rban ${st.lead}" role="status"><span class="rres">${esc(fmtRes(st.res))}</span><div><b>Match entschieden: ${team} gewinnt ${esc(fmtRes(st.res))}</b><span>1 Punkt für ${team}${st.manual ? " · direkt eingetragen" : st.thru < 18 ? " · nach Loch " + st.thru + ", restliche Löcher gesperrt" : " · nach Loch 18"}</span></div></div>`;
+  }
+  const left = 18 - st.thru, ad = Math.abs(st.d), dormie = ad && ad === left;
+  return `<div class="rban live ${st.lead || "h"}" role="status"><span class="rres">${esc(fmtRes(st.res))}</span><div><b>${st.lead ? team + " " + ad + " UP" : "All Square"}${dormie ? " · Dormie" : ""}</b><span>nach Loch ${st.thru} · noch ${left} ${left === 1 ? "Loch" : "Löcher"} zu spielen</span></div></div>`;
+}
+function viewScoring(){
+  const pmLive = sessionPts("einzel").live + sessionPts("einzel").done > 0;
+  const sess = S.scSess || (pmLive ? "einzel" : "vierer");
+  const admin = isScoreAdmin();
+  if (!admin && !S.canScore) return `<div class="empty"><h2>Scoring</h2><p>Hier tragen nur die eingeteilten Scorer ihren Flight ein. Den Stand aller Matches siehst du unter <a href="#stand">Live-Stand</a>.</p></div>`;
+  // Scorer sehen ausschließlich ihren eigenen Flight; Admins alle
+  let ms = matchList().filter(m => m.kind === sess);
+  if (!admin) ms = ms.filter(myFlight);
+  const seg = `<div class="seg" role="group" aria-label="Session wählen">
+      <button class="btn ${sess === "vierer" ? "primary" : ""}" data-act="scsess" data-v="vierer" aria-pressed="${sess === "vierer"}">Vormittag · Vierer</button>
+      <button class="btn ${sess === "einzel" ? "primary" : ""}" data-act="scsess" data-v="einzel" aria-pressed="${sess === "einzel"}">Nachmittag · Einzel</button></div>`;
+  const who = (admin ? `<p class="small"><b>Admin-Ansicht:</b> alle Flights.</p>` : `<p class="small">Du siehst und bearbeitest nur deinen eigenen Flight.</p>`)
+    + (isLive() ? "" : admin ? `<div class="give2 h"><span class="gnum">⏸</span><div class="gtx"><b>Der Rydercup ist noch nicht gestartet</b><span>Scorer können erst eintragen, wenn du ihn unter <a href="#einstellungen">Einstellungen</a> startest. Als Admin kannst du schon jetzt testen.</span></div></div>`
+      : `<div class="give2 h"><span class="gnum">⏸</span><div class="gtx"><b>Der Rydercup ist noch nicht gestartet</b><span>Sobald die Turnierleitung startet, kannst du hier deinen Flight eintragen.</span></div></div>`);
+  const intro = `<div class="card"><h2>Scoring</h2>${who}<p class="small muted">Je Loch den Lochgewinner antippen: GER, = (geteilt) oder INT. Stand, Matchende und Punkte rechnet die App selbst. ● = Vorgabeschlag auf dem Loch · ▲ Germany vorn · ▼ International vorn.</p>${seg}</div>`;
+  if (!ms.length) return intro + `<div class="empty">${admin ? "Keine Matches." : "Du bist " + (sess === "vierer" ? "am Vormittag" : "am Nachmittag") + " für keinen Flight als Scorer eingeteilt. Die Einteilung macht ein Admin bei der Flight-Aufstellung."}</div>`;
+  return intro + ms.map(scoringCard).join("");
+}
+
+function viewSession(kind){
+  const ms = matchList().filter(m => m.kind === kind);
+  const intro = kind === "vierer"
+    ? `<div class="card"><h2>Vormittag · Chapman-Vierer ab ${esc(S.cfg.amStart)} Uhr</h2><p class="small muted">Je Flight 2 Spieler Team Germany gegen 2 Spieler Team International. Team-Vorgabe = RUNDEN(SVG besserer HCPI × 0,6 + SVG schlechterer HCPI × 0,4; 0). Die Differenz der Team-Vorgaben erhält das Team mit der höheren Vorgabe. Je Flight wird ein Spieler als Scorer eingeteilt; eingetragen wird im Reiter <a href="#scoring">Scoring</a>.</p></div>`
+    : `<div class="card"><h2>Nachmittag · Einzel ab ${esc(S.cfg.pmStart)} Uhr</h2><p class="small muted">Je Flight zwei Einzel-Matches (Germany gegen International). Der Spieler mit der höheren Spielvorgabe erhält 100 % der Differenz. Je Flight wird ein Spieler als Scorer für beide Einzel eingeteilt; eingetragen wird im Reiter <a href="#scoring">Scoring</a>.</p></div>`;
+  if (!Object.keys(S.players).length) return intro + `<div class="empty">Noch kein Kader gemeldet. Ein Admin legt die Kader unter <a href="#spieler">Kader</a> an.</div>`;
+  const flights = [...new Set(ms.map(m => m.flight))];
+  return intro + (S.canAdmin ? kaderPool(kind) : "") + `<div class="flist">${flights.map(f => flightCard(kind, f)).join("")}</div>`;
+}
+// Kader-Pool: noch nicht aufgestellte Spieler dieser Session, per Drag & Drop (oder Antippen) auf die Flights verteilen
+function kaderPool(kind){
+  const used = new Set(); for (const m of matchList()) if (m.kind === kind){ const l = lineupOf(m.id); [...l.g, ...l.i].forEach(id => id && used.add(id)); }
+  const need = kind === "vierer" ? 2 * (S.cfg.flights || 4) : 2 * (S.cfg.flights || 4);
+  const col = team => { const ps = Object.entries(S.players).filter(([id, p]) => p.team === team && !used.has(id)).sort((a, b) => (a[1].hcpi ?? 99) - (b[1].hcpi ?? 99));
+    const n = Object.values(S.players).filter(p => p.team === team).length - ps.length;
+    return `<div class="side ${team}" data-drop="pool" data-t="${team}"><div class="spread"><h3>${team === "g" ? "Kader Germany" : "Kader International"}</h3><span class="small muted">${n}/${need} aufgestellt</span></div>
+      <div class="pool">${ps.map(([id, p]) => `<span class="pchip ${team} ${S.pick === id ? "sel" : ""}" draggable="true" data-pid="${esc(id)}" data-act="pick" role="button" tabindex="0"><span>${esc(p.name)}</span><span class="hc">${fmtHcpi(p.hcpi)} · SVG ${fmtSvg(svgOf(p))}</span></span>`).join("") || `<span class="small muted">Alle Spieler sind aufgestellt.</span>`}</div></div>`; };
+  return `<div class="card kader"><div class="spread"><h2>Kader verteilen</h2>${S.pick ? `<button class="btn small" data-act="unpick">Auswahl aufheben</button>` : ""}</div>
+    <p class="small muted">Spieler auf einen freien Platz im Flight ziehen. Auf dem Handy: Spieler antippen, dann den Platz antippen. Zum Tauschen einen Spieler auf einen belegten Platz ziehen, zurück in den Kader mit ✕.</p>
+    <div class="sides">${col("g")}${col("i")}</div></div>`;
+}
+function assignSlot(pid, mid, team, j){
+  const p = S.players[pid]; if (!p) return;
+  if (p.team !== team){ toast(p.name + " gehört zu " + (p.team === "g" ? "Team Germany" : "Team International") + "."); return; }
+  const kind = mid.startsWith("am") ? "vierer" : "einzel";
+  const target = lineupOf(mid); while (target[team].length <= j) target[team].push("");
+  const prev = target[team][j];
+  // war der Spieler schon in dieser Session gesetzt: dort entfernen (bzw. mit dem bisherigen Spieler tauschen)
+  for (const m of matchList()) if (m.kind === kind){ const l = m.id === mid ? target : lineupOf(m.id); const k = l[team].indexOf(pid);
+    if (k >= 0 && !(m.id === mid && k === j)){ l[team][k] = prev || ""; if (m.id !== mid){ S.lineup[m.id] = l; writeDoc("lineup", m.id, l); } } }
+  target[team][j] = pid; S.lineup[mid] = target; writeDoc("lineup", mid, target); S.pick = null; render();
+}
+function clearSlot(mid, team, j){ const l = lineupOf(mid); if (l[team][j]){ l[team][j] = ""; S.lineup[mid] = l; writeDoc("lineup", mid, l); } render(); }
+document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".pchip[data-pid]"); if (!c || !S.canAdmin) return; e.dataTransfer.setData("text/plain", c.dataset.pid); e.dataTransfer.effectAllowed = "move"; S.drag = c.dataset.pid; });
+document.addEventListener("dragover", e => { const d = e.target.closest && e.target.closest("[data-drop]"); if (!d || !S.drag) return; e.preventDefault(); document.querySelectorAll(".over").forEach(x => x.classList.remove("over")); d.classList.add("over"); });
+document.addEventListener("dragend", () => { S.drag = null; document.querySelectorAll(".over").forEach(x => x.classList.remove("over")); });
+document.addEventListener("drop", e => {
+  const d = e.target.closest && e.target.closest("[data-drop]"); if (!d) return; e.preventDefault();
+  const pid = e.dataTransfer.getData("text/plain") || S.drag; S.drag = null; if (!pid) return;
+  if (d.dataset.drop === "pool"){ // zurück in den Kader
+    for (const m of matchList()){ const l = lineupOf(m.id); for (const t of ["g","i"]){ const k = l[t].indexOf(pid); if (k >= 0 && (S.tab === "vormittag") === m.id.startsWith("am")){ l[t][k] = ""; S.lineup[m.id] = l; writeDoc("lineup", m.id, l); } } }
+    render(); return; }
+  assignSlot(pid, d.dataset.m, d.dataset.t, +d.dataset.j);
+});
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".pchip[data-act], .slot[data-drop]")){ e.preventDefault(); e.target.click(); } });
+
+function viewPlayers(){
+  const teamTable = team => {
+    const ps = Object.entries(S.players).filter(([, p]) => p.team === team).sort((a, b) => (a[1].hcpi ?? 99) - (b[1].hcpi ?? 99));
+    const label = team === "g" ? "Team Germany" : "Team International";
+    const rows = ps.map(([id, p]) => {
+      const calc = calcSvg(p.hcpi), del = S.confirmDel === "p-" + id;
+      const plays = matchList().filter(m => { const l = lineupOf(m.id); return l.g.includes(id) || l.i.includes(id); }).map(m => m.kind === "vierer" ? "V" + m.flight : "E" + m.flight).join(", ");
+      return `<tr><td>${S.canAdmin ? `<input id="pn-${id}" data-act="pname" data-p="${id}" value="${esc(p.name)}" aria-label="Name" style="width:100%;min-width:140px">` : esc(p.name)}</td>
+        <td class="n">${S.canAdmin ? `<input id="ph-${id}" data-act="phcpi" data-p="${id}" value="${esc(fmtHcpi(p.hcpi) === "–" ? "" : fmtHcpi(p.hcpi))}" aria-label="HCPI" style="width:70px;text-align:right">` : fmtHcpi(p.hcpi)}</td>
+        <td class="n">${fmtSvg(calc)}</td>
+        <td class="n">${S.canAdmin ? `<input id="ps-${id}" data-act="psvg" data-p="${id}" value="${p.svg ?? ""}" placeholder="–" aria-label="SVG manuell" style="width:56px;text-align:right">` : (p.svg ?? "–")}</td>
+        <td class="n"><b>${fmtSvg(svgOf(p))}</b></td>
+        <td class="n">${S.canAdmin ? `<input id="pf-${id}" data-act="pfee" data-p="${id}" inputmode="decimal" value="${esc(fmtEurIn(feeOf(p)))}" aria-label="Beitrag in € – ${esc(p.name)}" class="${typeof p.fee === "number" ? "" : "dflt"}" style="width:72px;text-align:right">` : eur(feeOf(p))}</td>
+        <td class="${isPaid(p) || !feeOf(p) ? "" : "exp"}">${S.canAdmin ? `<input type="date" id="pd-${id}" data-act="ppaid" data-p="${id}" value="${esc(paidOf(p))}" aria-label="Datum der Zahlung – ${esc(p.name)}" class="${p.paid ? "" : "dflt"}">` : esc(fmtD(paidOf(p)))}${feeOf(p) && !isPaid(p) ? `<div class="tiny">erwartet</div>` : ""}</td>
+        <td>${isMaster(p) ? `<span class="small">Admin (Besitzer)</span>` : S.canAdmin ? `<select id="pr-${id}" data-act="prole" data-p="${id}" aria-label="Rolle">${[1,2,3].map(r => `<option value="${r}" ${roleOf(p) === r ? "selected" : ""}>${ROLE_NAMES[r]}</option>`).join("")}</select>` : `<span class="small">${ROLE_NAMES[roleOf(p)]}</span>`}</td>
+        ${S.canAdmin ? `<td><input id="pe-${id}" data-act="pmail" data-p="${id}" type="email" value="${esc((S.contacts[id] || {}).email || "")}" placeholder="E-Mail" aria-label="E-Mail von ${esc(p.name)}" style="width:170px"> <input id="pm-${id}" data-act="pmob" data-p="${id}" type="tel" value="${esc((S.contacts[id] || {}).mobile || "")}" placeholder="Handy" aria-label="Handynummer von ${esc(p.name)}" style="width:120px"></td>` : ""}
+        <td class="small muted">${esc(plays)}</td>
+        <td>${S.canAdmin ? (del ? `<span class="row"><button class="btn danger" data-act="pdel-yes" data-p="${id}">Löschen</button><button class="btn" data-act="cancel">Nein</button></span>` : `<button class="btn danger" data-act="pdel" data-p="${id}" aria-label="${esc(p.name)} entfernen">✕</button>`) : ""}</td></tr>`;
+    }).join("");
+    return `<div class="card"><div class="spread"><h2>${label}</h2><span class="small muted">${ps.length} Spieler</span></div>
+      <div class="tbl"><table class="list"><thead><tr><th>Name</th><th class="n">HCPI</th><th class="n">SVG ber.</th><th class="n">SVG man.</th><th class="n">SVG</th><th class="n">Beitrag €</th><th>Datum Zahlung</th><th>Rolle</th>${S.canAdmin ? "<th>Kontakt</th>" : ""}<th>Einsatz</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="11" class="muted">Noch keine Spieler.</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="5" class="small">Beiträge ${label}</td><td class="n"><b>${eur(ps.reduce((s, [, p]) => s + feeOf(p), 0))}</b></td><td class="small">${ps.filter(([, p]) => isPaid(p)).length} von ${ps.filter(([, p]) => feeOf(p) > 0).length} eingegangen</td><td colspan="4"></td></tr></tfoot></table></div>
+      </div>`;
+  };
+  const meld = S.canAdmin ? `<div class="card"><div class="spread"><h2>Spielermeldung</h2><span class="small muted">Jedes Team meldet seinen Kader – hier eintragen.</span></div>
+    <form data-form="meld" class="meld">
+      <label class="f" for="m-first">Vorname<input id="m-first" name="first" required autocomplete="off"></label>
+      <label class="f" for="m-last">Nachname<input id="m-last" name="last" required autocomplete="off"></label>
+      <label class="f" for="m-hcpi">HCPI (aktuell)<input id="m-hcpi" name="hcpi" inputmode="decimal" placeholder="z. B. 14,2 oder +1,3" autocomplete="off"></label>
+      <label class="f" for="m-team">Team<select id="m-team" name="team"><option value="g">Team Germany</option><option value="i">Team International</option></select></label>
+      <label class="f" for="m-email">E-Mail (nur für Admins sichtbar)<input id="m-email" name="email" type="email" placeholder="für die Einladung zur App" autocomplete="off"></label>
+      <label class="f" for="m-mobile">Handynummer (nur für Admins sichtbar)<input id="m-mobile" name="mobile" type="tel" placeholder="z. B. 0171 1234567" autocomplete="off"></label>
+      <label class="f" for="m-role">Rolle<select id="m-role" name="role">${[1,2,3].map(r => `<option value="${r}">${r} · ${ROLE_NAMES[r]}</option>`).join("")}</select></label>
+      <div class="row" style="align-self:end"><button class="btn primary" type="submit">Spieler melden</button></div>
+    </form></div>` : "";
+  return meld + `<div class="card"><h2>Kader &amp; Spielvorgaben</h2><p class="small muted">Spielvorgabe (SVG) = HCPI × Slope / 113 + (CR − Par), gerundet – aktuell CR ${num(S.cfg.cr)} · Slope ${S.cfg.slope} · Par ${S.cfg.par} (Herren gelb).${S.cfg.maxSvg ? " Höchste SVG: " + S.cfg.maxSvg + "." : ""} Weicht der Aushang im Clubhaus ab, trage die SVG unter „SVG man.“ ein – sie hat Vorrang. Plus-Handicaps mit „+“ eingeben. V = Vierer-Flight, E = Einzel-Flight.</p></div>`
+    + teamTable("g") + teamTable("i");
+}
+
+function vorgabenTabelle(){
+  const rows = []; let cur = null;
+  for (let t = -60; t <= 540; t++){ const h = t / 10, v = calcSvg(h);
+    if (!cur || cur.v !== v){ cur = {v, from:h, to:h}; rows.push(cur); } else cur.to = h; }
+  return rows.map(r => `<div><span>${fmtHcpi(r.from)} – ${fmtHcpi(r.to)}</span><b>${fmtSvg(r.v)}</b></div>`).join("");
+}
+
+/* ---------- Budget (Admin-Bereich) – wie in „The Cup“: Einnahmen und Ausgaben je Rydercup-Jahr ----------
+   budget/y<Jahr> = {year, carryIn, fee, items:[{id,type:"in"|"out",date,cat,text,amount}], endBalance, feeSum, feeCount}
+   Teilnehmerbeiträge: Zahlungsdatum je Kader-Spieler (players/<id>.paid). Übertrag: im ersten Jahr manuell,
+   danach automatisch = Endbestand des Vorjahres. Lesen: alle Admins; bearbeiten: nur der Haupt-Admin (Besitzer). */
+const BUD_OUT_CATS = ["Essen", "Getränke", "Preise & Pokale", "Greenfee / Platz", "Druck & Material", "Trikots / Teamkleidung", "Startgeschenke", "Sonstiges"];
+const BUD_IN_CATS = ["Sponsor", "Spende", "Sonstiges"];
+const budYear = () => +String(S.cfg.date || "").slice(0, 4) || new Date().getFullYear();
+const budId = y => "y" + y;
+const eur = v => (Math.round((+v || 0) * 100) / 100).toLocaleString("de-DE", {style:"currency", currency:"EUR"});
+const parseEur = s => { s = String(s ?? "").replace(/[€\s]/g, ""); if (s === "") return null; if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); const v = Number(s); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
+const fmtEurIn = v => v == null || v === "" ? "" : (Math.round(+v * 100) / 100).toLocaleString("de-DE", {minimumFractionDigits:2, maximumFractionDigits:2});
+const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const fmtD = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
+const budCanEdit = () => S.mode !== "live" || (S.isOwner && !previewing());
+function budDoc(y){ return (S.budget || {})[budId(y)] || {year:y, carryIn:null, items:[]}; }
+/* Beitrag je Spieler (Reiter Kader): Betrag manuell, Standard 25 €; Zahlungsdatum manuell, Standard = Spieltag.
+   Ein Beitrag zählt als eingegangen, sobald sein Datum erreicht ist (≤ heute); spätere Daten sind „erwartet“ (Prognose). */
+const FEE_DEF = 25;
+const feeOf = p => typeof (p && p.fee) === "number" ? p.fee : FEE_DEF;
+const paidOf = p => (p && p.paid) || S.cfg.date || "";
+const isPaid = p => feeOf(p) > 0 && !!paidOf(p) && paidOf(p) <= todayIso();
+function budCalc(y){
+  const d = budDoc(y), prev = (S.budget || {})[budId(y - 1)];
+  const autoCarry = prev && typeof prev.endBalance === "number";
+  const carry = autoCarry ? prev.endBalance : (+d.carryIn || 0);
+  const kader = Object.entries(S.players);
+  const fees = kader.filter(([, p]) => isPaid(p)).map(([id, p]) => ({id, p, date:paidOf(p), amount:feeOf(p)})).sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.p.name.localeCompare(b.p.name, "de"));
+  const feeSum = fees.reduce((s, f) => s + f.amount, 0);
+  const openPl = kader.filter(([, p]) => feeOf(p) > 0 && !isPaid(p)), fee = FEE_DEF;
+  const ins = (d.items || []).filter(i => i.type === "in"), outs = (d.items || []).filter(i => i.type === "out");
+  const inSum = ins.reduce((s, i) => s + (+i.amount || 0), 0), outSum = outs.reduce((s, i) => s + (+i.amount || 0), 0);
+  const end = Math.round((carry + feeSum + inSum - outSum) * 100) / 100;
+  const uncIn = ins.filter(i => !i.date).reduce((s, i) => s + (+i.amount || 0), 0), uncOut = outs.filter(i => !i.date).reduce((s, i) => s + (+i.amount || 0), 0);
+  // Prognose: noch offene Teilnehmerbeiträge des gemeldeten Kaders – zählt NICHT in die Einnahmen, sinkt mit jeder Zahlung
+  const openN = openPl.length, progSum = Math.round(openPl.reduce((s, [, p]) => s + feeOf(p), 0) * 100) / 100;
+  return {d, fee, autoCarry, carry, kader, fees, feeSum, ins, outs, inSum, outSum, end, uncIn, uncOut, openN, progSum, endProg:Math.round((end + progSum) * 100) / 100};
+}
+function writeBudget(y, doc){
+  const k = Object.assign({}, doc, {year:y});
+  S.budget = {...(S.budget || {}), [budId(y)]: k};
+  const r = budCalc(y); k.endBalance = r.end; k.feeSum = r.feeSum; k.feeCount = r.fees.length;   // Endbestand als Schnappschuss (Übertrag ins Folgejahr)
+  S.budget = {...S.budget, [budId(y)]: k};
+  if (S.mode !== "live"){ saveLocal(); return; }
+  serial("budget:" + y, () => S.db.doc("budget/" + budId(y)).set(plain(k)));
+}
+function viewBudget(){
+  const y = budYear(), r = budCalc(y), ed = budCanEdit();
+  // Endbestand-Schnappschuss aktuell halten (z. B. nach neuen Zahlungseingängen) – nur durch den Haupt-Admin
+  if (ed && (S.budget || {})[budId(y)] && S.budget[budId(y)].endBalance !== r.end){ clearTimeout(viewBudget._t); viewBudget._t = setTimeout(() => writeBudget(y, budDoc(y)), 800); }
+  // Positionen ohne Datum gelten als noch nicht bestätigt → rot
+  const row = (i, cats) => { const uc = i.date ? "" : "unconf", tip = i.date ? "" : ` title="Noch nicht bestätigt – Datum eintragen"`;
+    if (!ed) return `<tr class="${uc}"${tip}><td>${esc(fmtD(i.date) || "offen")}</td><td>${esc(i.cat || "–")}</td><td>${esc(i.text || "")}</td><td class="num">${eur(i.amount)}</td><td></td></tr>`;
+    return `<tr class="${uc}"${tip}><td><input type="date" class="bin" id="bd-${esc(i.id)}" data-act="bud" data-id="${esc(i.id)}" data-f="date" value="${esc(i.date || "")}"></td>
+      <td><input type="text" class="bin" id="bc-${esc(i.id)}" data-act="bud" data-id="${esc(i.id)}" data-f="cat" value="${esc(i.cat || "")}" list="${cats}" placeholder="Kategorie"></td>
+      <td><input type="text" class="bin wide" id="bt-${esc(i.id)}" data-act="bud" data-id="${esc(i.id)}" data-f="text" value="${esc(i.text || "")}" placeholder="${i.type === "in" ? "z. B. Firma Muster (Sponsor)" : "z. B. Abendessen im Clubhaus"}"></td>
+      <td><input type="text" inputmode="decimal" class="bin num" id="ba-${esc(i.id)}" data-act="bud" data-id="${esc(i.id)}" data-f="amount" value="${esc(fmtEurIn(i.amount))}" placeholder="0,00"></td>
+      <td>${S.confirmDel === "bdel:" + i.id ? `<span class="row"><button class="btn danger" data-act="bud-del" data-id="${esc(i.id)}">Löschen</button><button class="btn" data-act="cancel">Nein</button></span>` : `<button class="btn danger" data-act="bud-ask" data-id="${esc(i.id)}" aria-label="Zeile löschen">✕</button>`}</td></tr>`; };
+  const sumRow = (label, v) => `<tr class="bsum"><td colspan="3">${label}</td><td class="num"><b>${eur(v)}</b></td><td></td></tr>`;
+  const payRows = r.kader.slice().sort((a, b) => (a[1].team + a[1].name).localeCompare(b[1].team + b[1].name, "de")).map(([id, p]) =>
+    `<tr class="${isPaid(p) || !feeOf(p) ? "" : "unconf"}"${isPaid(p) ? "" : ` title="Zahlung erwartet am ${esc(fmtD(paidOf(p)))}"`}><td>${esc(p.name)}</td><td class="small">${p.team === "g" ? "Germany" : "International"}</td>
+      <td>${esc(fmtD(paidOf(p)) || "offen")}${feeOf(p) && !isPaid(p) ? ` <span class="small">(erwartet)</span>` : ""}</td>
+      <td class="num">${eur(feeOf(p))}</td></tr>`).join("");
+  return `<div class="card"><h2>Budget ${y}</h2>
+    ${ed ? "" : `<div class="give2 h"><span class="gnum">🔒</span><div class="gtx"><b>Nur lesen</b><span>Das Budget bearbeiten darf nur der Haupt-Admin (Jacques Casez). Du siehst alle Einnahmen, Ausgaben und den aktuellen Stand.</span></div></div>`}
+    <datalist id="bud-out">${BUD_OUT_CATS.map(x => `<option value="${esc(x)}">`).join("")}</datalist><datalist id="bud-in">${BUD_IN_CATS.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+    <div class="budtop">
+      <div class="bcard"><span>Übertrag aus ${y - 1}</span>${r.autoCarry ? `<b>${eur(r.carry)}</b><small>Endbestand ${y - 1} (automatisch)</small>` : !ed ? `<b>${eur(r.carry)}</b><small>manuell eingetragen</small>` : `<input type="text" inputmode="decimal" id="bud-carry" data-act="budcarry" class="bin num big" value="${esc(fmtEurIn(r.d.carryIn))}" placeholder="0,00"><small>für ${y} einmalig manuell eintragen</small>`}</div>
+      <div class="bcard in"><span>Einnahmen ${y}</span><b>${eur(r.feeSum + r.inSum)}</b><small>Beiträge ${eur(r.feeSum)} · Sponsoren/Sonstiges ${eur(r.inSum)}${r.uncIn ? ` · <span class="unc">davon unbestätigt ${eur(r.uncIn)}</span>` : ""}${r.progSum ? ` · <span class="prg">Prognose offene Beiträge ${eur(r.progSum)}</span>` : ""}</small></div>
+      <div class="bcard out"><span>Ausgaben ${y}</span><b>${eur(r.outSum)}</b><small>${r.outs.length} Position${r.outs.length === 1 ? "" : "en"}${r.uncOut ? ` · <span class="unc">davon unbestätigt ${eur(r.uncOut)}</span>` : ""}</small></div>
+      <div class="bcard end${r.end < 0 ? " neg" : ""}"><span>Endbestand ${y}</span><b>${eur(r.end)}</b><small>wird ${y + 1} als Übertrag übernommen${r.progSum ? ` · <span class="prg">mit Prognose ${eur(r.endProg)}</span>` : ""}</small></div>
+    </div></div>
+    <div class="card"><div class="spread"><h3>Einnahmen</h3><span class="small muted">Übertrag + Teilnehmerbeiträge + Sponsoren</span></div>
+      <div class="tbl"><table class="btable"><thead><tr><th>Datum</th><th>Position</th><th>Beschreibung</th><th class="num">Betrag</th><th></th></tr></thead><tbody>
+        <tr class="bcarry"><td></td><td><b>Übertrag aus ${y - 1}</b></td><td class="small muted">${r.autoCarry ? `Endbestand Budget ${y - 1}` : "manuell eingetragen"}</td><td class="num"><b>${eur(r.carry)}</b></td><td></td></tr>
+        ${sumRow(`Summe Teilnehmerbeiträge (${r.fees.length} eingegangen)`, r.feeSum)}
+        <tr class="bprog"><td>Prognose</td><td><b>Erwartete Beiträge</b></td><td class="small">${r.openN} Spieler mit Zahlungsdatum in der Zukunft (Standard: Spieltag ${esc(fmtD(S.cfg.date))}) · zählt ab dem Zahlungsdatum · <b>nicht</b> in den Einnahmen</td><td class="num"><i>${eur(r.progSum)}</i></td><td></td></tr>
+        <tr class="bgrp"><td colspan="5"><b>Sponsoren &amp; sonstige Einnahmen</b></td></tr>
+        ${r.ins.map(i => row(i, "bud-in")).join("")}
+        ${sumRow("Summe Sponsoren &amp; Sonstiges", r.inSum)}
+        ${sumRow(`<b>Gesamt Einnahmen inkl. Übertrag · Stand: ${esc(fmtD(todayIso()))}</b>${r.uncIn ? ` <span class="small muted">(nur eingegangene Beträge mit Datum)</span>` : ""}`, r.carry + r.feeSum + r.inSum - r.uncIn)}
+        <tr class="bprog"><td colspan="3">Erwartet inkl. Prognose offener Beiträge</td><td class="num"><i>${eur(r.carry + r.feeSum + r.inSum + r.progSum)}</i></td><td></td></tr>
+      </tbody></table></div>
+      ${ed ? `<div class="row"><button class="btn primary" data-act="bud-add" data-type="in">+ Einnahme (z. B. Sponsor)</button></div>` : ""}</div>
+    <div class="card"><details ${r.openN && ed ? "open" : ""}><summary><h3 style="display:inline">Teilnehmerbeiträge</h3> <span class="small muted">${r.fees.length} von ${r.kader.length} bezahlt · Beitrag je Spieler</span></summary>
+      <p class="small muted" style="margin:10px 0">Beitrag und Zahlungsdatum werden je Spieler im Reiter <a href="#spieler">Kader</a> eingestellt (Standard ${eur(FEE_DEF)}, Zahlung am Spieltag).</p>
+      <div class="tbl"><table class="btable"><thead><tr><th>Spieler</th><th>Team</th><th>Bezahlt am</th><th class="num">Betrag</th></tr></thead><tbody>${payRows || `<tr><td colspan="4" class="muted">Noch kein Kader gemeldet.</td></tr>`}</tbody></table></div></details></div>
+    <div class="card"><div class="spread"><h3>Ausgaben</h3><span class="small muted">Essen, Preise, Greenfee …</span></div>
+      <div class="tbl"><table class="btable"><thead><tr><th>Datum</th><th>Kategorie</th><th>Beschreibung</th><th class="num">Betrag</th><th></th></tr></thead><tbody>
+        ${r.outs.length ? r.outs.map(i => row(i, "bud-out")).join("") : `<tr><td colspan="5" class="small muted">Noch keine Ausgaben erfasst.</td></tr>`}
+        ${sumRow("Gesamt Ausgaben", r.outSum)}
+      </tbody></table></div>
+      ${ed ? `<div class="row"><button class="btn primary" data-act="bud-add" data-type="out">+ Ausgabe</button>${BUD_OUT_CATS.slice(0, 4).map(k => `<button class="btn" data-act="bud-add" data-type="out" data-cat="${esc(k)}">+ ${esc(k)}</button>`).join("")}</div>` : ""}</div>
+    <div class="card"><h3>Abschluss ${y}</h3>
+      <div class="tbl"><table class="btable"><tbody>
+        <tr><td>Übertrag aus ${y - 1}</td><td class="num">${eur(r.carry)}</td></tr>
+        <tr><td>+ Teilnehmerbeiträge</td><td class="num">${eur(r.feeSum)}</td></tr>
+        <tr><td>+ Sponsoren &amp; Sonstiges</td><td class="num">${eur(r.inSum)}</td></tr>
+        <tr><td>− Ausgaben</td><td class="num">${eur(-r.outSum)}</td></tr>
+        <tr class="bsum"><td><b>= Endbestand ${y}</b> <span class="small muted">(Übertrag ${y + 1})</span></td><td class="num"><b>${eur(r.end)}</b></td></tr>
+        <tr class="bprog"><td>Prognose: + offene Beiträge (${r.openN})</td><td class="num"><i>${eur(r.progSum)}</i></td></tr>
+        <tr class="bprog"><td><b>= Endbestand mit Prognose</b></td><td class="num"><b><i>${eur(r.endProg)}</i></b></td></tr>
+      </tbody></table></div>
+      <div class="small muted">${ed ? "Alle Felder sind frei ausfüllbar; Beträge mit Komma (z. B. 1.250,00). Kategorien aus der Liste wählen oder eigene eintippen. Gespeichert wird beim Verlassen eines Feldes. " : ""}<span class="red">Rot</span> = noch nicht bestätigt (kein Datum); sobald ein Datum eingetragen ist, erscheint die Position schwarz. Das Budget sehen nur Admins; bearbeiten darf nur der Haupt-Admin.</div></div>`;
+}
+// Rydercup starten / beenden
+function liveCard(){
+  const lv = S.cfg.live || {}, t = totals();
+  const since = lv.at ? new Date(lv.at).toLocaleString("de-DE", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) + " Uhr" : "";
+  const missing = matchList().filter(m => { const l = lineupOf(m.id); return l.g.filter(Boolean).length < (m.kind === "vierer" ? 2 : 1) || l.i.filter(Boolean).length < (m.kind === "vierer" ? 2 : 1); }).length;
+  const noScorer = [...new Set(matchList().map(m => m.kind + m.flight))].filter(k => !flightScorer(matchList().find(m => m.kind + m.flight === k))).length;
+  const checks = `<ul class="chk">
+      <li class="${missing ? "warn" : "ok"}">${missing ? missing + " Match" + (missing === 1 ? "" : "es") + " noch nicht vollständig aufgestellt" : "Alle 12 Matches aufgestellt"}</li>
+      <li class="${noScorer ? "warn" : "ok"}">${noScorer ? noScorer + " Flight" + (noScorer === 1 ? "" : "s") + " ohne Scorer" : "Alle Flights haben einen Scorer"}</li></ul>`;
+  if (!S.canAdmin) return "";
+  if (lv.on){
+    const stop = S.confirmDel === "live-stop"
+      ? `<span class="row"><span>Live-Modus wirklich beenden? Scorer können dann nicht mehr eintragen. Ergebnisse bleiben erhalten.</span><button class="btn danger" data-act="live-stop-yes">Ja, beenden</button><button class="btn" data-act="cancel">Abbrechen</button></span>`
+      : `<button class="btn danger" data-act="live-stop">Rydercup beenden</button>`;
+    return `<div class="card livecard on"><div class="spread"><h2>Rydercup läuft</h2><span class="livebtn static"><span class="dot"></span>LIVE</span></div>
+      <p class="small">Gestartet am ${esc(since)} · Stand ${fmtPts(t.g)} : ${fmtPts(t.i)} · ${t.total - t.open} von ${t.total} Matches beendet.</p>${checks}<div>${stop}</div></div>`;
+  }
+  return `<div class="card livecard"><h2>Rydercup starten</h2>
+    <p class="small muted">Mit dem Start erscheint in der Kopfzeile für alle ein blinkender LIVE-Button, und die eingeteilten Scorer können ihre Flights eintragen. Vorher prüfen:</p>${checks}
+    <div><button class="btn primary big" data-act="live-start">▶ Rydercup starten</button></div></div>`;
+}
+function viewSettings(){
+  const c = S.cfg, dis = S.canAdmin ? "" : "disabled";
+  const f = (id, label, val, type="text", extra="") => `<label class="f" for="${id}">${label}<input id="${id}" data-act="cfg" data-k="${id.replace("cfg-","")}" type="${type}" value="${esc(val ?? "")}" ${dis} ${extra}></label>`;
+  const logoBox = t => { const id = c["logo_" + t], ok = typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id);
+    return `<div class="side ${t}"><h3>${t === "g" ? "Team Germany" : "Team International"}</h3>
+      ${ok ? `<img class="logo" style="width:96px;height:96px" src="/_blob/${id}" alt="Logo">` : `<span class="small muted">Noch kein Logo</span>`}
+      ${S.assets && S.canAdmin ? `<label class="btn" for="logo-file-${t}">Logo hochladen</label><input type="file" id="logo-file-${t}" data-act="logo" data-t="${t}" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>` : `<span class="small muted">Hochladen können Admins mit Bearbeitungsrechten.</span>`}</div>`; };
+  return liveCard() + `<div class="card"><h2>Spieltag</h2><div class="row">
+      ${f("cfg-title","Bezeichnung",c.title,"text",'style="width:200px"')}
+      <label class="f" for="cfg-holder">Vorjahressieger (gewinnt im Stechen)<select id="cfg-holder" data-act="cfg" data-k="holder" ${dis}><option value="g" ${c.holder !== "i" ? "selected" : ""}>Team Germany</option><option value="i" ${c.holder === "i" ? "selected" : ""}>Team International</option></select></label>
+      ${f("cfg-date","Datum",c.date,"date")}
+      ${f("cfg-amStart","Start Vierer",c.amStart,"time")}
+      ${f("cfg-pmStart","Start Einzel",c.pmStart,"time")}
+      ${f("cfg-step","Abstand (Min.)",c.step,"number",'min="5" max="20"')}
+    </div></div>
+    <div class="card"><h2>Team-Logos</h2><div class="sides">${logoBox("g")}${logoBox("i")}</div></div>
+    <div class="card"><h2>Platz &amp; Vorgabenberechnung</h2>
+      <p class="small muted">GC Gernsheim, Parkland-Platz, Herren mittlere Abschläge (gelb), 5.385 m. Werte aus der Spielvorgabentabelle im Clubhaus übernehmen.</p>
+      <div class="row">
+        ${f("cfg-cr","Course Rating",c.cr,"number",'step="0.1"')}
+        ${f("cfg-slope","Slope",c.slope,"number",'step="1"')}
+        ${f("cfg-par","Par",c.par,"number",'step="1"')}
+        ${f("cfg-maxSvg","Höchste SVG (leer = keine)",c.maxSvg,"number",'step="1"')}
+      </div>
+      <details><summary>Spielvorgabentabelle aus diesen Werten</summary><div class="vt" style="margin-top:10px">${vorgabenTabelle()}</div></details>
+    </div>
+    <div class="card"><h2>Scorekarte Parkland-Platz</h2><div class="sc"><table class="holes"><thead><tr><th>Loch</th>${PAR.map((_, k) => `<th>${k+1}</th>`).join("")}</tr></thead><tbody>
+      <tr class="par"><td>Par</td>${PAR.map(p => `<td>${p}</td>`).join("")}</tr>
+      <tr class="si"><td>Hcp</td>${SI.map(p => `<td>${p}</td>`).join("")}</tr></tbody></table></div></div>
+    ${S.canAdmin ? `<div class="card"><h2>Neuer Spieltag</h2><p class="small muted">Löscht alle Aufstellungen und Ergebnisse. Spieler und Einstellungen bleiben erhalten.</p><div>${S.confirmDel === "all"
+      ? `<span class="row"><span>Wirklich alle Aufstellungen und Ergebnisse löschen?</span><button class="btn danger" data-act="wipe-yes">Ja, alles zurücksetzen</button><button class="btn" data-act="cancel">Abbrechen</button></span>`
+      : `<button class="btn danger" data-act="wipe">Aufstellungen und Ergebnisse zurücksetzen</button>`}</div></div>` : ""}`;
+}
+
+/* ---------- Events ---------- */
+function newId(){ return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+document.addEventListener("click", e => {
+  // freier Platz angetippt, während ein Kader-Spieler ausgewählt ist
+  const sl = e.target.closest(".slot[data-drop]");
+  if (sl && !e.target.closest("[data-act]")){ if (S.pick) assignSlot(S.pick, sl.dataset.m, sl.dataset.t, +sl.dataset.j); else toast("Erst einen Spieler aus dem Kader antippen."); return; }
+  const b = e.target.closest("[data-act]"); if (!b || b.tagName === "SELECT" || b.tagName === "INPUT") return;
+  const act = b.dataset.act, mid = b.dataset.m, pid = b.dataset.p;
+  if (act === "pick" && S.canAdmin){
+    const slot = b.closest(".slot[data-drop]");
+    // Antippen bei aktiver Auswahl auf einem belegten Platz: tauschen
+    if (slot && S.pick && S.pick !== b.dataset.pid){ assignSlot(S.pick, slot.dataset.m, slot.dataset.t, +slot.dataset.j); return; }
+    S.pick = S.pick === b.dataset.pid ? null : b.dataset.pid; render(); return; }
+  if (act === "unpick"){ S.pick = null; render(); return; }
+  if (act === "bud-add"){ if (!budCanEdit()){ toast("Das Budget bearbeiten darf nur der Haupt-Admin."); return; }
+    const y = budYear(), d = budDoc(y), it = {id:"b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), type:b.dataset.type, date:"", cat:b.dataset.cat || (b.dataset.type === "in" ? "Sponsor" : ""), text:"", amount:null};
+    writeBudget(y, {...d, items:[...(d.items || []), it]}); render(); setTimeout(() => { const el = document.getElementById("bt-" + it.id); if (el) el.focus(); }, 50); return; }
+  if (act === "bud-ask"){ S.confirmDel = "bdel:" + b.dataset.id; render(); return; }
+  if (act === "bud-del"){ S.confirmDel = null; if (!budCanEdit()){ toast("Das Budget bearbeiten darf nur der Haupt-Admin."); render(); return; }
+    const y = budYear(), d = budDoc(y); writeBudget(y, {...d, items:(d.items || []).filter(i => i.id !== b.dataset.id)}); render(); toast("Position gelöscht."); return; }
+  if (act === "live-start" && S.canAdmin){ S.cfg = {...S.cfg, live:{on:true, at:Date.now()}}; saveCfg(); render(); toast("Der Rydercup ist gestartet – LIVE!"); return; }
+  if (act === "live-stop"){ S.confirmDel = "live-stop"; render(); return; }
+  if (act === "live-stop-yes" && S.canAdmin){ S.cfg = {...S.cfg, live:{on:false, at:(S.cfg.live || {}).at || null, end:Date.now()}}; S.confirmDel = null; saveCfg(); render(); toast("Live-Modus beendet."); return; }
+  if (act === "view"){ setView(b.dataset.v); if (b.dataset.v === "admin" && !location.hash) render(); return; }
+  if (act === "scsess"){ S.scSess = b.dataset.v; render(); return; }
+  if (act === "scall"){ S.scAll = !S.scAll; render(); return; }
+  if (act === "unslot"){ clearSlot(mid, b.dataset.t, +b.dataset.j); return; }
+  if (act === "unclaim"){ if (S.mode === "live" && S.uid){ delete S.claims[S.uid]; serial("claim", () => S.db.doc("claims/" + S.uid).delete()); recomputeRole(); render(); } return; }
+  if (act === "approve" && S.isOwner){ const u = b.dataset.u, c = S.claims[u]; if (!c || !S.players[c.pid]) return;
+    const doc = {pid:c.pid, role:roleOf(S.players[c.pid]), at:Date.now()}; S.approvals = {...S.approvals, [u]:doc};
+    serial("role/" + u, () => S.db.doc("roles/" + u).set(doc)); render(); toast("Zuordnung bestätigt."); return; }
+  if (act === "release" && S.isOwner){ const u = b.dataset.u; const cl = {...S.claims}; delete cl[u]; S.claims = cl; const ap = {...S.approvals}; delete ap[u]; S.approvals = ap;
+    serial("role/" + u, () => S.db.doc("roles/" + u).delete()); serial("claimx/" + u, () => S.db.doc("claims/" + u).delete()); render(); toast("Zuordnung gelöst."); return; }
+  if (act === "hole"){
+    const sc = plain(S.scores[mid] || {}); sc.h = sc.h || {}; const k = b.dataset.k, v = b.dataset.v;
+    const before = status(matchList().find(x => x.id === mid));
+    if (sc.h[k] === v) delete sc.h[k]; else sc.h[k] = v;
+    S.scores[mid] = sc; writeDoc("scores", mid, sc); render();
+    const after = status(matchList().find(x => x.id === mid));
+    if (after.state === "done" && before.state !== "done")
+      toast("Match entschieden: " + (after.lead === "h" ? "geteilt (A/S)" : (after.lead === "g" ? "Team Germany" : "Team International") + " gewinnt " + fmtRes(after.res)));
+    return;
+  }
+  if (act === "reset"){ S.confirmDel = "sc-" + mid; render(); return; }
+  if (act === "reset-yes"){ const sc = plain(S.scores[mid] || {}); sc.h = {}; S.scores[mid] = sc; S.confirmDel = null; writeDoc("scores", mid, sc); render(); toast("Lochergebnisse gelöscht."); return; }
+  if (act === "pdel"){ S.confirmDel = "p-" + pid; render(); return; }
+  if (act === "pdel-yes"){
+    delete S.players[pid]; writeDoc("players", pid, null); if (S.contacts[pid]) writeContact(pid, {});
+    for (const m of matchList()){ const l = lineupOf(m.id); let ch = false; for (const t of ["g","i"]) l[t] = l[t].map(x => { if (x === pid){ ch = true; return ""; } return x; }); if (ch){ S.lineup[m.id] = l; writeDoc("lineup", m.id, l); } }
+    S.confirmDel = null; render(); toast("Spieler entfernt."); return;
+  }
+  if (act === "wipe"){ S.confirmDel = "all"; render(); return; }
+  if (act === "wipe-yes"){
+    for (const id of Object.keys(S.lineup)) writeDoc("lineup", id, null);
+    for (const id of Object.keys(S.scores)) writeDoc("scores", id, null);
+    S.lineup = {}; S.scores = {}; S.confirmDel = null; S.cfg = {...S.cfg, live:null}; saveCfg(); saveLocal(); render(); toast("Spieltag zurückgesetzt."); return;
+  }
+  if (act === "cancel"){ S.confirmDel = null; render(); return; }
+});
+document.addEventListener("change", e => {
+  const el = e.target, act = el.dataset && el.dataset.act; if (!act) return;
+  const mid = el.dataset.m, pid = el.dataset.p;
+  // Kader: Beitrag (€) und Zahlungsdatum je Spieler – Admins
+  if (act === "pfee" || act === "ppaid"){
+    if (!S.canAdmin) return;
+    const p = {...S.players[pid]};
+    if (act === "pfee"){ const v = parseEur(el.value); if (Number.isNaN(v)){ toast("Betrag ungültig – z. B. 25,00"); return; }
+      if (v == null || v === FEE_DEF) delete p.fee; else p.fee = v; }
+    else { if (!el.value || el.value === S.cfg.date) delete p.paid; else p.paid = el.value; }
+    S.players[pid] = p; writeDoc("players", pid, p); el.blur(); render(); return; }
+  if (["bud","budcarry","paid"].includes(act)){
+    if (!budCanEdit()){ toast("Das Budget bearbeiten darf nur der Haupt-Admin."); render(); return; }
+    const y = budYear(), d = budDoc(y);
+    if (act === "bud"){ const f = el.dataset.f; let v = el.value;
+      if (f === "amount"){ v = parseEur(v); if (Number.isNaN(v)){ toast("Betrag ungültig – z. B. 1.250,00"); return; } }
+      writeBudget(y, {...d, items:(d.items || []).map(i => i.id === el.dataset.id ? {...i, [f]:v} : i)}); }
+    else if (act === "budcarry" || act === "budfee"){ const v = parseEur(el.value);
+      if (Number.isNaN(v)){ toast("Betrag ungültig – z. B. 555,81"); return; }
+      writeBudget(y, act === "budcarry" ? {...d, carryIn:v} : {...d, fee:v == null ? 50 : v});
+      toast(act === "budcarry" ? `Übertrag aus ${y - 1}: ${eur(v || 0)} gespeichert.` : `Beitrag je Spieler: ${eur(v == null ? 50 : v)} gespeichert.`); }
+    else { const p = {...S.players[el.dataset.p]}; if (el.value) p.paid = el.value; else delete p.paid; S.players[el.dataset.p] = p; writeDoc("players", el.dataset.p, p); writeBudget(y, budDoc(y)); }
+    el.blur(); render(); return; }
+  if (act === "tee"){
+    const v = el.value; if (v && !/^\d{2}:\d{2}$/.test(v)){ toast("Bitte eine Uhrzeit eingeben, z. B. 08:20."); return; }
+    const times = {...(S.cfg.times || {})}; if (v) times[el.dataset.k] = v; else delete times[el.dataset.k];
+    // ohne blur speichern: das Zeitfeld feuert schon während der Eingabe; neu gezeichnet wird beim Verlassen des Feldes
+    S.cfg = {...S.cfg, times}; saveCfg(); S.pending = true;
+    if (!v) toast("Tee Time zurückgesetzt – es gilt wieder der Vorschlag.");
+    return; }
+  if (act === "viewas"){ el.blur(); setView("scorer", el.value); return; }
+  if (act === "fscorer"){
+    const l = lineupOf(mid); if (el.value) l.scorer = el.value; else delete l.scorer;
+    S.lineup[mid] = l; writeDoc("lineup", mid, l);
+    const p = S.players[el.value];
+    if (p && roleOf(p) < 2){ S.players[el.value] = {...p, role:2}; writeDoc("players", el.value, S.players[el.value]); }
+    el.blur(); render();
+    if (p) toast(p.name + " ist Scorer dieses Flights" + (roleOf(p) >= 3 || isMaster(p) ? "." : " – Rolle Scorer gesetzt, wirkt nach Bestätigung unter „Rollen“."));
+    return; }
+  if (act === "pmail" || act === "pmob"){
+    const val = el.value.trim(), cur = {...(S.contacts[pid] || {})};
+    if (act === "pmail" ? !validEmail(val) : !validMobile(val)){ toast(act === "pmail" ? "Die E-Mail-Adresse sieht nicht gültig aus." : "Die Handynummer sieht nicht gültig aus."); return; }
+    cur[act === "pmail" ? "email" : "mobile"] = val; writeContact(pid, cur); el.blur(); render(); return; }
+  if (act === "claim"){ if (el.value) writeClaim(el.value); el.blur(); render(); return; }
+  if (act === "prole"){ S.players[pid] = {...S.players[pid], role:+el.value}; writeDoc("players", pid, S.players[pid]); el.blur(); render();
+    if (+el.value > 1) toast("Rolle gespeichert – wirkt nach Bestätigung durch Jacques Casez unter „Rollen“."); return; }
+  if (act === "logo"){
+    const file = el.files && el.files[0]; if (!file || !S.assets) return;
+    if (file.size > 5 * 1024 * 1024){ toast("Das Bild ist größer als 5 MB – bitte verkleinern."); return; }
+    toast("Hintergrund wird entfernt …");
+    removeBackground(file).then(blob => { toast("Logo wird hochgeladen …"); return S.assets.upload(blob); }).then(r => { S.cfg = {...S.cfg, ["logo_" + el.dataset.t]: r.id}; saveCfg(); render(); toast("Logo gespeichert."); })
+      .catch(() => toast("Hochladen fehlgeschlagen. Nur Admins mit Bearbeitungsrechten können Logos hochladen."));
+    return; }
+  if (act === "lineup"){ const l = lineupOf(mid), t = el.dataset.t, j = +el.dataset.j; while (l[t].length <= j) l[t].push(""); l[t][j] = el.value; S.lineup[mid] = l; writeDoc("lineup", mid, l); }
+  else if (act === "man-w" || act === "man-t"){
+    const sc = plain(S.scores[mid] || {}); sc.manual = sc.manual || {};
+    if (act === "man-w") sc.manual.w = el.value; else sc.manual.txt = el.value.trim();
+    if (!sc.manual.w && !sc.manual.txt) delete sc.manual;
+    S.scores[mid] = sc; writeDoc("scores", mid, sc);
+  }
+  else if (act === "pname"){ const v = el.value.trim(); if (!v){ toast("Der Name darf nicht leer sein."); el.value = S.players[pid].name; return; } S.players[pid] = {...S.players[pid], name:v}; writeDoc("players", pid, S.players[pid]); }
+  else if (act === "phcpi"){ const v = parseHcpi(el.value); if (el.value.trim() && v == null){ toast("HCPI bitte als Zahl eingeben, z. B. 12,4 oder +1,2."); return; } S.players[pid] = {...S.players[pid], hcpi:v}; writeDoc("players", pid, S.players[pid]); }
+  else if (act === "psvg"){ const s = el.value.trim().replace(",", "."); const p = {...S.players[pid]}; if (!s) delete p.svg; else { const v = parseInt(s.replace("+","-"), 10); if (isNaN(v)){ toast("SVG bitte als ganze Zahl eingeben."); return; } p.svg = v; } S.players[pid] = p; writeDoc("players", pid, p); }
+  else if (act === "cfg"){
+    const k = el.dataset.k; let v = el.value;
+    if (["cr","slope","par","step","maxSvg"].includes(k)){ v = v === "" ? null : Number(v); if (k !== "maxSvg" && (v == null || isNaN(v))){ toast("Bitte eine Zahl eingeben."); return; } }
+    S.cfg = {...S.cfg, [k]:v}; saveCfg();
+  }
+  el.blur(); render();
+});
+/* Logo-Hintergrund automatisch entfernen: Die Hintergrundfarbe wird an den Bildrändern gemessen. Alle zusammenhängenden
+   Pixel dieser Farbe, die vom Rand aus erreichbar sind, werden transparent (Flood-Fill) – weiße Flächen im Motiv bleiben erhalten.
+   Danach wird der leere Rand abgeschnitten und das Bild auf höchstens 600 px verkleinert (PNG mit Transparenz). */
+function loadImg(file){ return new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); no(new Error("Bild nicht lesbar")); }; im.src = u; }); }
+async function removeBackground(file){
+  if (file.type === "image/svg+xml") return file;
+  const im = await loadImg(file);
+  const sc = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight));
+  const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const cx = cv.getContext("2d", {willReadFrequently:true}); cx.drawImage(im, 0, 0, w, h);
+  const id = cx.getImageData(0, 0, w, h), d = id.data;
+  // Hintergrundfarbe: Median der Randpixel (nur deckende)
+  const edge = []; const push = i => { if (d[i+3] > 200) edge.push([d[i], d[i+1], d[i+2]]); };
+  for (let x = 0; x < w; x++){ push(x*4); push(((h-1)*w + x)*4); } for (let y = 0; y < h; y++){ push(y*w*4); push((y*w + w-1)*4); }
+  if (edge.length > (w + h)){ // Rand überwiegend deckend → Hintergrund vorhanden
+    const med = k => edge.map(c => c[k]).sort((a, b) => a - b)[edge.length >> 1];
+    const bg = [med(0), med(1), med(2)], T = 48, SOFT = 90;
+    const dist = i => Math.max(Math.abs(d[i]-bg[0]), Math.abs(d[i+1]-bg[1]), Math.abs(d[i+2]-bg[2]));
+    const seen = new Uint8Array(w*h), stack = [];
+    const seed = p => { if (!seen[p] && dist(p*4) <= T){ seen[p] = 1; stack.push(p); } };
+    for (let x = 0; x < w; x++){ seed(x); seed((h-1)*w + x); } for (let y = 0; y < h; y++){ seed(y*w); seed(y*w + w-1); }
+    while (stack.length){ const p = stack.pop(), x = p % w, y = (p - x) / w; d[p*4+3] = 0;
+      if (x > 0) seed(p-1); if (x < w-1) seed(p+1); if (y > 0) seed(p-w); if (y < h-1) seed(p+w); }
+    // Kantenglättung: Pixel neben dem entfernten Hintergrund je nach Farbabstand teiltransparent
+    for (let p = 0; p < w*h; p++){ if (seen[p]) continue; const x = p % w, y = (p - x) / w;
+      if ((x > 0 && seen[p-1]) || (x < w-1 && seen[p+1]) || (y > 0 && seen[p-w]) || (y < h-1 && seen[p+w])){
+        const dd = dist(p*4); if (dd < SOFT) d[p*4+3] = Math.round(d[p*4+3] * Math.max(0, (dd - T) / (SOFT - T))); } }
+    cx.putImageData(id, 0, 0);
+  }
+  // leeren Rand abschneiden
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y*w + x)*4 + 3] > 8){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return file;
+  const pad = 4, cw = x1 - x0 + 1 + 2*pad, ch = y1 - y0 + 1 + 2*pad, s2 = Math.min(1, 600 / Math.max(cw, ch));
+  const out = document.createElement("canvas"); out.width = Math.round(cw * s2); out.height = Math.round(ch * s2);
+  const ox = out.getContext("2d"); ox.imageSmoothingQuality = "high";
+  ox.drawImage(cv, x0 - pad, y0 - pad, cw, ch, 0, 0, out.width, out.height);
+  return await new Promise((ok, no) => out.toBlob(b => b ? ok(b) : no(new Error("PNG fehlgeschlagen")), "image/png"));
+}
+const validEmail = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const validMobile = v => !v || /^[+\d][\d\s\/()-]{4,}$/.test(v);
+function writeContact(pid, c){
+  const doc = {email:c.email || "", mobile:c.mobile || ""}; S.contacts = {...S.contacts, [pid]:doc};
+  if (S.mode !== "live"){ saveLocal(); return; }
+  serial("contact/" + pid, () => (doc.email || doc.mobile) ? S.db.doc("contacts/" + pid).set(doc) : S.db.doc("contacts/" + pid).delete());
+}
+document.addEventListener("submit", e => {
+  const fm = e.target.closest("[data-form=meld]"); if (!fm) return; e.preventDefault();
+  const v = k => fm.elements[k].value.trim();
+  const first = v("first"), last = v("last"), hs = v("hcpi"), email = v("email"), mobile = v("mobile"), team = v("team"), role = +v("role") || 1;
+  if (!first || !last){ toast("Bitte Vor- und Nachnamen eintragen."); return; }
+  const h = parseHcpi(hs); if (hs && h == null){ toast("HCPI bitte als Zahl eingeben, z. B. 12,4 oder +1,3."); return; }
+  if (!validEmail(email)){ toast("Die E-Mail-Adresse sieht nicht gültig aus."); return; }
+  if (!validMobile(mobile)){ toast("Die Handynummer sieht nicht gültig aus (nur Ziffern, Leerzeichen, + - / ( ))."); return; }
+  const name = first + " " + last;
+  if (Object.values(S.players).some(p => normName(p.name) === normName(name))){ toast(name + " ist bereits gemeldet."); return; }
+  const id = newId(); S.players[id] = {first, last, name, team, hcpi:h, role}; writeDoc("players", id, S.players[id]);
+  if (email || mobile) writeContact(id, {email, mobile});
+  fm.reset(); fm.elements.team.value = team; render(); document.getElementById("m-first")?.focus();
+  toast(name + " für " + (team === "g" ? "Team Germany" : "Team International") + " gemeldet." + (role > 1 ? " Rolle wirkt nach Bestätigung." : ""));
+});
+document.addEventListener("focusout", () => setTimeout(() => { if (S.pending) render(); }, 0));
+window.addEventListener("hashchange", () => { S.confirmDel = null; render(); window.scrollTo(0, 0); });
+render(); start();
+</script>

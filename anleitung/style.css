@@ -1,0 +1,62 @@
+/* Druckvorlage im Design der Rydercup-App: Nachtblau-Band mit Goldkante, Teamfarben Germany (Petrol) / International (Grün) */
+:root{
+  --head:#142b36; --head-deep:#0b1a21; --ger:#24566b; --ger-soft:#dbe8ee; --int:#7fae2a; --int-soft:#e8f2d6; --int-ink:#17300a;
+  --gold:#b8913a; --gold-deep:#8a6b22; --red:#d7191c;
+  --bg:#eef2f1; --surface:#ffffff; --surface-2:#f5f8f7; --ink:#15262b; --muted:#5b6d70; --line:#d5dedc; --good:#3d7a12;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",Arial,sans-serif;
+}
+@page{size:A4;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:10.2pt;line-height:1.38}
+.page{width:210mm;height:297mm;padding:0 0 12mm;background:var(--bg);position:relative;page-break-after:always;break-after:page;overflow:hidden}
+.page:last-child{page-break-after:auto;break-after:auto}
+.band{background:radial-gradient(120% 160% at 50% 0%,#24566b 0%,var(--head) 50%,var(--head-deep) 100%);color:#fff;border-bottom:3px solid var(--gold);padding:7mm 14mm 6mm;display:flex;align-items:center;gap:7mm}
+.band.slim{padding:5mm 14mm;gap:5mm}
+/* Emblem: Kreis halb Germany / halb International mit „RC“ */
+.emblem{flex:none;width:26mm;height:26mm;border-radius:50%;background:linear-gradient(90deg,var(--ger) 0 50%,var(--int) 50% 100%);box-shadow:0 0 0 .8mm var(--gold),0 0 0 1.6mm rgba(255,255,255,.25);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:22pt;color:#fff;letter-spacing:.02em;text-shadow:0 .4mm 1mm rgba(0,0,0,.35)}
+.band.slim .emblem{width:13mm;height:13mm;font-size:11pt;box-shadow:0 0 0 .5mm var(--gold)}
+.band h1{font-family:var(--f-display);font-weight:800;font-size:40pt;line-height:.9;margin:0;text-transform:uppercase;letter-spacing:.01em}
+.band h1 small{display:block;font-size:14pt;letter-spacing:.14em;color:#dbe8ee;margin-top:1.5mm}
+.band.slim h1{font-size:20pt}
+.band .sub{color:var(--gold);font-weight:700;font-size:11.5pt;margin-top:2mm}
+.band.slim .sub{font-size:9pt;margin-top:.8mm}
+.band .doc{margin-top:3mm;display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:.8mm 3.5mm;font-family:var(--f-display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:10pt}
+.band .right{margin-left:auto;text-align:right;font-family:var(--f-display);font-weight:700;color:#c9d6db;font-size:10pt;letter-spacing:.06em;text-transform:uppercase}
+main{padding:5mm 14mm 0;display:flex;flex-direction:column;gap:3.4mm}
+h2{font-family:var(--f-display);font-weight:800;font-size:17pt;line-height:1;margin:0 0 2mm;text-transform:uppercase;letter-spacing:.01em;border-left:1.6mm solid var(--gold);padding-left:3mm;color:var(--head-deep)}
+h3{font-family:var(--f-display);font-weight:700;font-size:12.5pt;margin:0 0 1.5mm;text-transform:uppercase;letter-spacing:.04em;color:var(--ger)}
+p{margin:0 0 2mm}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:3mm;padding:3.4mm 4.6mm;break-inside:avoid;page-break-inside:avoid}
+.card.alert{border:1.2px solid var(--red);background:#fff6f5}
+.card.gold{border-top:1.4mm solid var(--gold)}
+.tag{display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:1.5mm;padding:.3mm 2mm;margin-right:1.5mm;font-size:9pt;letter-spacing:.04em;text-transform:uppercase}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:1.5mm}
+ol.steps li{counter-increment:s;position:relative;padding-left:9mm;min-height:6mm}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-.2mm;width:6mm;height:6mm;border-radius:50%;background:var(--head);color:#fff;font-family:var(--f-display);font-weight:800;font-size:10.5pt;display:grid;place-items:center;line-height:6mm;text-align:center}
+ul.dots{margin:0;padding-left:5mm;display:flex;flex-direction:column;gap:1.2mm}
+ul.dots li::marker{color:var(--gold)}
+table{border-collapse:collapse;width:100%;border-radius:2mm;overflow:hidden}
+th{background:var(--head);color:#dbe8ee;text-align:left;font-size:9pt;letter-spacing:.08em;text-transform:uppercase;padding:2mm 3mm;border-bottom:.8mm solid var(--gold)}
+td{padding:1.8mm 3mm;border-bottom:1px solid var(--line);vertical-align:top;background:var(--surface)}
+tr:last-child td{border-bottom:0}
+td.role{font-weight:700;white-space:nowrap;width:26mm}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.link{font-weight:700;color:var(--ger);word-break:break-all}
+.ui{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:1.5mm;padding:0 1.6mm;font-weight:700;color:var(--head-deep);white-space:nowrap}
+.live{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:0 2.2mm;font-family:var(--f-display);font-weight:700;letter-spacing:.1em}
+.g{display:inline-block;background:var(--ger);color:#fff;border-radius:1.5mm;padding:0 2mm;font-weight:700;font-size:9pt}
+.i{display:inline-block;background:var(--int);color:var(--int-ink);border-radius:1.5mm;padding:0 2mm;font-weight:700;font-size:9pt}
+.h{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:1.5mm;padding:0 2mm;font-weight:700;font-size:9pt}
+.fbox{display:inline-block;background:#5d676b;color:#fff;border-radius:1mm;padding:0 1.8mm;font-family:var(--f-display);font-weight:700}
+.fbox.on{background:var(--gold);color:#1b1b1b}
+.phone{display:flex;align-items:center;gap:2.5mm;margin-bottom:2mm}
+.phone svg{flex:none}
+.tip{background:var(--ger-soft);border-radius:2mm;padding:2.4mm 4mm;font-size:9.8pt}
+.faq dt{font-weight:700;color:var(--head-deep);margin-top:1.8mm}
+.faq dt:first-child{margin-top:0}
+.faq dd{margin:.5mm 0 0 0}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm;margin-top:1mm}
+.flow div{background:var(--surface-2);border:1px solid var(--line);border-top:1mm solid var(--ger);border-radius:2mm;padding:2mm 2.4mm;font-size:9pt}
+.flow div b{display:block;font-family:var(--f-display);font-size:11pt;text-transform:uppercase;letter-spacing:.03em;color:var(--head-deep)}
+.foot{position:absolute;left:14mm;right:14mm;bottom:5mm;display:flex;justify-content:space-between;font-size:8.5pt;color:var(--muted);border-top:1px solid var(--line);padding-top:1.5mm}

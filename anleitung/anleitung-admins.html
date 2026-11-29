@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rydercup-App – Kurzanleitung für Admins</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>td.role{width:30mm}</style>
+</head>
+<body>
+
+<!-- Seite 1 -->
+<section class="page">
+  <header class="band">
+    <div class="emblem">RC</div>
+    <div>
+      <h1>Rydercup 2027<small>Team Germany · Team International</small></h1>
+      <div class="sub">Samstag, 18.09.2027 · GC Gernsheim, Parkland</div>
+      <div class="doc">Kurzanleitung für Admins</div>
+    </div>
+  </header>
+  <main>
+    <div class="card alert">
+      <h2 style="border-left-color:var(--red)">Schritt 1: Kostenloses Claude-Konto anlegen</h2>
+      <p>Die App läuft bei <b>claude.ai</b>. Ohne Konto lässt sie sich nicht öffnen. Das <b>kostenlose Konto</b> reicht völlig, ein Abo ist nicht nötig.</p>
+      <ol class="steps">
+        <li>Im Browser (PC oder Handy) <b>claude.ai</b> öffnen.</li>
+        <li><span class="ui">Mit E-Mail fortfahren</span> bzw. <span class="ui">Continue with email</span> wählen und deine <b>private E-Mail-Adresse</b> eingeben. Alternativ geht auch <span class="ui">Mit Google fortfahren</span>, wenn es genau diese Adresse ist.</li>
+        <li>Du bekommst eine E-Mail mit einem <b>Anmelde-Link bzw. Code</b>. Link öffnen oder Code eingeben.</li>
+        <li>Vor- und Nachnamen eingeben, Nutzungsbedingungen bestätigen und den <b>kostenlosen Plan</b> wählen. Fertig.</li>
+      </ol>
+      <p style="margin:2.5mm 0 0"><span class="tag">Wichtig</span>Jacques Casez gibt die App nur für die E-Mail-Adresse frei, die er von dir hat. Mit einer anderen Adresse (z. B. Firmenadresse) kommst du nicht hinein.</p>
+    </div>
+
+    <div class="card gold">
+      <h2>Schritt 2: Zugang zur App</h2>
+      <ol class="steps">
+        <li>Jacques Casez teilt die App mit deiner E-Mail-Adresse und dem Recht <b>„Bearbeiter“ (Editor)</b>. Du bekommst dazu eine Einladung bzw. den Link: <span class="link">claude.ai/artifact/5mbAZB4iDfTkPnhkAWShki</span></li>
+        <li>Link öffnen und mit deinem Claude-Konto anmelden.</li>
+        <li>Oben erscheint <b>„Wer bist du?“</b>: deinen Namen auswählen.</li>
+        <li>Warten, bis Jacques Casez dein Konto im Reiter <span class="ui">Rollen</span> <b>bestätigt</b>. Danach siehst du rechts neben <span style="color:var(--gold-deep);font-weight:700">ADMIN</span> die Reiter <span class="ui">Vormittag · Vierer</span> <span class="ui">Nachmittag · Einzel</span> <span class="ui">Kader</span> <span class="ui">Budget</span> <span class="ui">Einstellungen</span>.</li>
+      </ol>
+      <table style="margin-top:3mm">
+        <thead><tr><th>Rolle</th><th>Teilen-Recht bei claude.ai</th><th>Was sie in der App tun</th></tr></thead>
+        <tbody>
+          <tr><td class="role">Spieler</td><td>Betrachter (Viewer)</td><td>Live-Stand ansehen</td></tr>
+          <tr><td class="role">Scorer</td><td>Mitwirkender (Contributor) oder Bearbeiter</td><td>Zusätzlich den <b>eigenen Flight</b> im Reiter <span class="ui">Scoring</span> eintragen</td></tr>
+          <tr><td class="role">Admin</td><td>Bearbeiter (Editor)</td><td>Alles inkl. Admin-Bereich: Aufstellung, Kader, Budget (lesen), Einstellungen</td></tr>
+          <tr><td class="role">Haupt-Admin</td><td>Besitzer (Jacques Casez)</td><td>Zusätzlich <b>Rollen bestätigen</b> und <b>Budget bearbeiten</b></td></tr>
+        </tbody>
+      </table>
+      <p class="tip" style="margin:3mm 0 0"><b>Bitte beachten:</b> Mit „Bearbeiter“ ließe sich bei claude.ai technisch auch das Programm der App ändern. <b>Programmänderungen nimmt ausschließlich Jacques Casez vor.</b></p>
+    </div>
+  </main>
+  <div class="foot"><span>Rydercup 2027 · GC Gernsheim · Kurzanleitung Admins</span><span>Seite 1 von 3</span></div>
+</section>
+
+<!-- Seite 2 -->
+<section class="page">
+  <header class="band slim">
+    <div class="emblem">RC</div>
+    <div><h1>Rydercup 2027</h1><div class="sub">Kurzanleitung zur App</div></div>
+    <div class="right">Admins · Vorbereitung</div>
+  </header>
+  <main>
+    <div class="card">
+      <h2>Der Ablauf auf einen Blick</h2>
+      <div class="flow">
+        <div><b>1 · Kader</b>Spieler melden, HCPI, Beitrag, Rolle</div>
+        <div><b>2 · Aufstellung</b>Flights per Drag &amp; Drop, Tee Times, Scorer</div>
+        <div><b>3 · Start</b>Einstellungen › Rydercup starten → LIVE</div>
+        <div><b>4 · Spieltag</b>Scorer tragen ein, Live-Stand für alle</div>
+      </div>
+    </div>
+    <div class="card gold">
+      <h2>Kader (Admin-Bereich)</h2>
+      <ul class="dots">
+        <li><b>Spielermeldung</b> ganz oben: Vorname, Nachname, HCPI, Team, E-Mail, Handynummer und Rolle (Spieler, Scorer, Admin) eintragen, dann <span class="ui">Spieler melden</span>. E-Mail und Handy sehen nur Admins.</li>
+        <li><b>Spielvorgabe (SVG)</b> rechnet die App automatisch aus dem HCPI: Herren gelb, CR 68,9 · Slope 120 · Par 72. Nur wenn der Aushang einmal abweicht, eine Zahl unter <b>„SVG man.“</b> eintragen.</li>
+        <li><b>Beitrag €</b> (Standard 25,00 €) und <b>Datum Zahlung</b> (Standard: der Spieltag) je Spieler. Ein Beitrag zählt im Budget als eingegangen, sobald sein Datum erreicht ist. Wer nicht zahlt: 0,00 €.</li>
+        <li>Neuer HCPI? Einfach überschreiben: SVG, Team-Vorgaben und Vorgabeschläge je Loch passen sich sofort an.</li>
+      </ul>
+    </div>
+
+    <div class="card gold">
+      <h2>Vormittag · Vierer und Nachmittag · Einzel</h2>
+      <ol class="steps">
+        <li>Oben steht der <b>Kader</b> beider Teams. Spieler mit der Maus in einen freien Platz eines Flights <b>ziehen</b>. Am Handy: Spieler antippen, dann den Platz antippen. Mit <b>✕</b> zurück in den Kader.</li>
+        <li><b>Vormittag:</b> 4 Flights Chapman-Vierer, je 2 gegen 2. Team-Vorgabe = besserer HCPI 60 % + schlechterer 40 %, gerundet.</li>
+        <li><b>Nachmittag:</b> 4 Flights mit je <b>2 Einzeln</b> (1 gegen 1, 100 % der Differenz).</li>
+        <li><b>Tee Time</b> je Flight im goldenen Zeitfeld eintragen (Vorschlag: ab 08:20 bzw. 13:30 im 10-Minuten-Takt).</li>
+        <li><b>Scorer</b> je Flight unten in der Karte auswählen. Er muss selbst im Flight spielen und gilt nachmittags für beide Einzel. Die App setzt seine Rolle automatisch auf Scorer.</li>
+        <li>Der farbige Kasten unter jedem Match zeigt, <b>wer wie viele Schläge auf welchen Löchern</b> bekommt.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Einstellungen</h2>
+      <ul class="dots">
+        <li><b>Rydercup starten:</b> Die Startprüfung zeigt, ob alle 12 Matches aufgestellt sind und jeder Flight einen Scorer hat. Mit <span class="ui">▶ Rydercup starten</span> erscheint oben für alle der blinkende <span class="live">● LIVE</span>-Button, und die Scorer können eintragen. Sind alle Matches entschieden, steht dort <b>FINAL</b>.</li>
+        <li><b>Spieltag:</b> Bezeichnung, Datum, Startzeiten und <b>Vorjahressieger</b>. Bei 6 : 6 gewinnt der Vorjahressieger im Stechen.</li>
+        <li><b>Team-Logos</b> hochladen: Der Hintergrund wird automatisch entfernt.</li>
+        <li><b>Neuer Spieltag:</b> löscht Aufstellungen, Ergebnisse und den Start. Kader und Einstellungen bleiben erhalten.</li>
+      </ul>
+    </div>
+  </main>
+  <div class="foot"><span>Rydercup 2027 · GC Gernsheim · Kurzanleitung Admins</span><span>Seite 2 von 3</span></div>
+</section>
+
+<!-- Seite 3 -->
+<section class="page">
+  <header class="band slim">
+    <div class="emblem">RC</div>
+    <div><h1>Rydercup 2027</h1><div class="sub">Kurzanleitung zur App</div></div>
+    <div class="right">Admins · Spieltag</div>
+  </header>
+  <main>
+    <div class="card gold">
+      <h2>Am Spieltag</h2>
+      <ul class="dots">
+        <li><b>Live-Stand</b> (für alle): oben der Gesamtstand, darunter die Tafeln <b>Vormittag</b> und <b>Nachmittag</b> mit den Punkten der jeweiligen Spielform. In der Mitte: Startzeit, gespieltes Loch <span class="fbox on">11</span> oder <span class="fbox">F</span> für beendet. Ist der Cup entschieden, erscheint das große <b>Sieger-Banner</b>.</li>
+        <li><b>Scoring:</b> Admins sehen und bearbeiten <b>alle Flights</b>, auch vor dem Start (zum Testen). Pro Loch <span class="g">GER</span> <span class="h">=</span> <span class="i">INT</span> antippen. Nochmal tippen nimmt den Eintrag zurück. Ist ein Match entschieden, erscheint das Ergebnis (z. B. <b>3 &amp; 2</b>) groß, und die restlichen Löcher sind gesperrt.</li>
+        <li><b>Korrekturen:</b> das zuletzt eingetragene Loch erneut antippen, <span class="ui">Lochergebnisse zurücksetzen</span> oder unter „Ergebnis direkt eintragen“ das Endergebnis setzen (z. B. bei Papier-Scorekarte).</li>
+        <li><b>Ansicht wechseln:</b> unter den Reitern <span class="ui">Admin</span> <span class="ui">Scorer</span> <span class="ui">Spieler</span>. So siehst du die App wie ein Spieler oder wie ein bestimmter Scorer. Eingaben in der Vorschau werden wirklich gespeichert.</li>
+      </ul>
+    </div>
+
+    <div class="card gold">
+      <h2>Rollen bestätigen (nur Jacques Casez)</h2>
+      <ol class="steps">
+        <li>App teilen: oben auf der App-Seite <span class="ui">Teilen</span>, E-Mail-Adresse eingeben, Recht wählen (siehe Tabelle Seite 1).</li>
+        <li>Der Spieler öffnet die App und wählt unter „Wer bist du?“ seinen Namen.</li>
+        <li>Reiter <span class="ui">Rollen</span>: Die Zahl in Klammern zeigt, wie viele warten. <span class="ui">Bestätigen</span> antippen. Erst dann wirken Scorer- bzw. Admin-Rechte. <span class="ui">Lösen</span> hebt eine falsche Zuordnung auf.</li>
+        <li>Wird die Rolle eines Spielers später erhöht (z. B. als Flight-Scorer), muss die Zuordnung <b>erneut bestätigt</b> werden.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Budget</h2>
+      <ul class="dots">
+        <li>Übertrag aus dem Vorjahr (im ersten Jahr einmal manuell, danach automatisch), <b>Teilnehmerbeiträge</b> aus dem Kader, Sponsoren und Ausgaben, Abschluss mit Endbestand.</li>
+        <li><b>Prognose:</b> Beiträge mit Zahlungsdatum in der Zukunft (Standard: Spieltag) zählen noch nicht als Einnahme.</li>
+        <li>Positionen <span style="color:var(--red);font-weight:700">ohne Datum (rot)</span> sind noch nicht bestätigt.</li>
+        <li>Alle Admins sehen das Budget. <b>Bearbeiten kann nur Jacques Casez.</b></li>
+      </ul>
+    </div>
+  </main>
+  <div class="foot"><span>Rydercup 2027 · GC Gernsheim · Kurzanleitung Admins</span><span>Seite 3 von 3</span></div>
+</section>
+</body>
+</html>

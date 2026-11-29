@@ -1,0 +1,5 @@
+# Systemdateien und lokale Einstellungen
+.claude/
+Thumbs.db
+desktop.ini
+*.tmp
