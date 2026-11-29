@@ -714,16 +714,17 @@ const galAdmin = () => S.mode !== "live" || (S.realAdmin && S.canWrite);
 function galPhotos(){ return Object.entries(S.photos || {}).filter(([, p]) => p && imgUrl(p.a)).map(([id, p]) => ({id, ...p})).sort((a, b) => (a.at || 0) - (b.at || 0)); }
 const galExtraYears = () => (Array.isArray(S.cfg.galYears) ? S.cfg.galYears : []).map(Number).filter(y => y >= 1950 && y <= 2100);
 function galYears(){
-  const s = new Set(galPhotos().map(p => String(p.y))); s.add(yearOf(S.cfg.date));
+  const s = new Set(galPhotos().map(p => String(p.y)));
   archiveList().forEach(a => s.add(String(a.year))); galExtraYears().forEach(y => s.add(String(y)));
   return [...s].filter(Boolean).sort((a, b) => b - a);
 }
-// gewähltes Jahr; ohne Auswahl das aktuelle Jahr bzw. – wenn das noch keine Fotos hat – das jüngste Jahr mit Fotos
+// gewähltes Jahr; ohne Auswahl das aktuelle Jahr (falls angelegt), sonst das jüngste Jahr mit Fotos bzw. das jüngste Jahr; null = noch kein Jahr
+// (das aktuelle Jahr erscheint erst, wenn der Admin es hinzufügt, es archiviert ist oder Fotos hat)
 function galSel(){
   const ys = galYears(); if (S.galYear && ys.includes(S.galYear)) return S.galYear;
   const cur = yearOf(S.cfg.date), ph = galPhotos();
-  if (ph.some(p => String(p.y) === cur)) return cur;
-  return ph.length ? String(Math.max(...ph.map(p => +p.y))) : cur;
+  if (ys.includes(cur)) return cur;
+  return ph.length ? String(Math.max(...ph.map(p => +p.y))) : (ys[0] || null);
 }
 function galList(){ const y = galSel(); return galPhotos().filter(p => String(p.y) === y); }
 function viewGallery(){
@@ -735,11 +736,12 @@ function viewGallery(){
   const bar = `<nav class="yrs" aria-label="Jahr wählen"><span class="yrs-l">Jahr</span>${years.map(btn).join("")}</nav>`;
   const form = !galAdmin() ? "" : S.yearNew
     ? `<form class="gy-new" data-form="galyear"><label>Jahr<input name="y" id="gy-new" type="number" inputmode="numeric" min="1950" max="${curY + 1}" required placeholder="z. B. 2016"></label>
-        <span class="small muted" style="flex:1 1 220px">Legt eine Galerie für einen früheren Rydercup an. Danach kannst du dort Fotos hochladen.</span>
+        <span class="small muted" style="flex:1 1 220px">Legt eine Galerie für ein Rydercup-Jahr an (auch frühere Jahre). Danach kannst du dort Fotos hochladen.</span>
         <div class="row"><button class="btn primary" type="submit">Jahr hinzufügen</button><button class="btn" type="button" data-act="gynewno">Abbrechen</button></div></form>`
     : `<button class="btn" data-act="gynew">＋ Jahr hinzufügen</button>`;
   const prog = S.galBusy ? `<div class="small muted">Foto ${Math.min(S.galBusy.done + 1, S.galBusy.n)} von ${S.galBusy.n} wird hochgeladen …</div><div class="gal-prog"><i style="width:${Math.round(S.galBusy.done / S.galBusy.n * 100)}%"></i></div>` : "";
   const head = `<div class="card"><div class="gal-head"><div><h2>Bildergalerie</h2><p class="small muted" style="margin:4px 0 0">Die schönsten Momente vom Rydercup. Jahr wählen, Foto antippen oder die Diashow starten.</p></div>${S.yearNew ? "" : form}</div>${S.yearNew ? form : ""}${bar}</div>`;
+  if (!sel) return head + `<div class="empty"><h2>Noch keine Galerie</h2><p>${galAdmin() ? "Lege über „Jahr hinzufügen“ das erste Jahr an." : "Sobald Fotos hochgeladen sind, erscheinen sie hier."}</p></div>`;
   // Fotos des gewählten Jahres
   const up = galCanUpload() ? `<label class="btn primary" for="gal-file">＋ Fotos hinzufügen</label><input type="file" id="gal-file" data-act="galup" data-y="${esc(sel)}" accept="image/*" multiple hidden>`
     : S.mode === "live" && !S.me && !S.realAdmin && S.uid ? `<span class="small muted">Zum Hochladen oben unter „Wer bist du?“ deinen Namen wählen.</span>` : "";
@@ -772,6 +774,7 @@ async function galUpload(files, yr){
   if (!files.length){ toast("Bitte Bilddateien auswählen."); return; }
   if (files.length > 30){ toast("Bitte höchstens 30 Fotos auf einmal."); files = files.slice(0, 30); }
   const y = +yr || +galSel(), me = S.me || null;
+  if (!y){ toast("Bitte zuerst ein Jahr wählen."); return; }
   S.galBusy = {n:files.length, done:0}; render();
   let ok = 0, bad = 0;
   for (const f of files){
