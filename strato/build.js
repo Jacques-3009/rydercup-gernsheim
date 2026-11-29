@@ -1,0 +1,45 @@
+// Baut die Strato-Version der Rydercup-App:  node strato/build.js
+// Ergebnis: strato/dist/rydercup/ (Dateien für den Webspace) und strato/Rydercup-Strato.zip
+// Optional: strato/install-defaults.json ({"DB_HOST": "...", "DB_NAME": "...", "DB_USER": "..."}) füllt das
+// Installationsformular vor. Diese Datei und die Ausgaben werden nicht ins Git-Repository übernommen.
+"use strict";
+const fs = require("fs"), path = require("path");
+const root = path.resolve(__dirname, ".."), src = path.join(__dirname, "src"), out = path.join(__dirname, "dist", "rydercup");
+
+fs.rmSync(path.join(__dirname, "dist"), {recursive: true, force: true});
+fs.mkdirSync(out, {recursive: true});
+
+// 1) App-Seite aus der claude.ai-Version ableiten
+let html = fs.readFileSync(path.join(root, "rydercup-gernsheim.html"), "utf8");
+const swaps = [
+  // claude.ai ergänzt das Seitengerüst selbst; auf dem eigenen Server braucht die Seite es ausdrücklich (sonst 980 px breit auf dem Handy)
+  ['<title>Rydercup Gernsheim</title>\n<meta name="claude:viewport-fit-sides" content="cover">',
+   '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#0b1a21">\n<title>Rydercup Gernsheim</title>'],
+  ['<script>\n"use strict";', '<script src="rc-runtime.js"></script>\n<script>\n"use strict";'],
+  ["zum Scoren bitte bei claude.ai anmelden.", "zum Scoren bitte oben rechts anmelden (oder registrieren)."],
+  [" Wichtig: Scorer und Admins brauchen beim Teilen der App mindestens Bearbeitungsrechte („Kann verwenden“), Spieler reicht Ansehen.",
+   " Jeder braucht dafür ein eigenes Konto (oben „Registrieren“); Konten und Kennwörter verwaltest du oben unter „Konten“."],
+];
+html = html.replace(/\r\n/g, "\n");
+for (const [a, b] of swaps) {
+  if (!html.includes(a)) throw new Error("Textstelle nicht gefunden: " + a.slice(0, 60));
+  html = html.split(a).join(b);
+}
+const blobs = html.split("/_blob/").length - 1;
+if (blobs < 3) throw new Error("Logo-Pfade nicht gefunden");
+html = html.split("/_blob/").join("blob.php?id=");
+fs.writeFileSync(path.join(out, "index.html"), html);
+
+// 2) Server-Dateien kopieren, Installationsformular vorbelegen
+let defs = {};
+try { defs = JSON.parse(fs.readFileSync(path.join(__dirname, "install-defaults.json"), "utf8")); } catch (e) {}
+const phpStr = s => String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+for (const f of fs.readdirSync(src)) {
+  let t = fs.readFileSync(path.join(src, f));
+  if (f === "install.php") {
+    t = t.toString("utf8");
+    for (const k of ["DB_HOST", "DB_NAME", "DB_USER"]) if (defs[k]) t = t.split("'{{" + k + "}}'").join("'" + phpStr(defs[k]) + "'");
+  }
+  fs.writeFileSync(path.join(out, f), t);
+}
+console.log("Gebaut:", fs.readdirSync(out).join(", "), "| Logo-Pfade ersetzt:", blobs, "| Vorbelegung:", Object.keys(defs).join(", ") || "keine");

@@ -3,3 +3,10 @@
 Thumbs.db
 desktop.ini
 *.tmp
+
+# Strato-Build (lokal erzeugt, enthält Zugangs-Vorbelegung)
+strato/dist/
+strato/*.zip
+strato/install-defaults.json
+strato/rydercup-daten.json
+config.php

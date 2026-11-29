@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rydercup-App – Installation auf Strato</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../anleitung/style.css">
+<style>
+code{font-family:Consolas,monospace;font-size:9.2pt;background:var(--surface-2);border:1px solid var(--line);border-radius:1.2mm;padding:0 1.2mm}
+td.role{width:42mm}
+</style>
+</head>
+<body>
+
+<!-- Seite 1 -->
+<section class="page">
+  <header class="band">
+    <div class="emblem">RC</div>
+    <div>
+      <h1>Rydercup-App<small>Eigener Webspace bei Strato</small></h1>
+      <div class="sub">GC Gernsheim · Team Germany vs Team International</div>
+      <div class="doc">Installationsanleitung für Jacques Casez</div>
+    </div>
+  </header>
+  <main>
+    <div class="card gold">
+      <h2>Was du brauchst</h2>
+      <table>
+        <tr><th>Was</th><th>Wo</th></tr>
+        <tr><td class="role">Paket <code>Rydercup-Strato.zip</code></td><td>Ordner <code>J:\APPS\Rydercup\strato</code>. Darin: der Ordner <code>rydercup</code> (kommt auf den Server), diese Anleitung und <code>rydercup-daten.json</code> (deine bisherigen Daten, bleibt auf dem PC).</td></tr>
+        <tr><td class="role">MySQL-Datenbank</td><td>Ist bei Strato schon angelegt (MySQL 8.0, Kommentar „Rydercup“). Server, Datenbankname und Benutzer stehen im Installer schon drin; nachsehen kannst du sie im Kundenlogin unter <span class="ui">Datenbanken verwalten</span>.</td></tr>
+        <tr><td class="role">Datenbank-Kennwort</td><td>Das Kennwort, das du bei Strato für diese Datenbank vergeben hast. Du tippst es im Installer selbst ein.</td></tr>
+        <tr><td class="role">(S)FTP-Zugang</td><td>Strato-Kundenlogin → <span class="ui">Hosting</span> → <span class="ui">SFTP/FTP-Zugänge</span>. Programm z. B. <b>FileZilla</b>. Server meist <code>ssh.strato.de</code> (SFTP, Port 22).</td></tr>
+        <tr><td class="role">SSL (https)</td><td>Im Kundenlogin unter <span class="ui">Domains</span> → <span class="ui">SSL-Verwaltung</span> für deine Domain aktivieren (bei Strato inklusive). Die App leitet automatisch auf https um.</td></tr>
+        <tr><td class="role">PHP-Version</td><td>Unter <span class="ui">Hosting</span> → <span class="ui">PHP-Version</span> mindestens <b>PHP 8.1</b> wählen (8.2 oder 8.3 ist ideal).</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Schritt 1: Dateien hochladen</h2>
+      <ol class="steps">
+        <li><code>Rydercup-Strato.zip</code> auf dem PC entpacken.</li>
+        <li>Mit FileZilla verbinden und den <b>ganzen Ordner <code>rydercup</code></b> in das Hauptverzeichnis deiner Domain hochladen. Die App ist danach unter <b>https://deine-domain.de/rydercup/</b> erreichbar.</li>
+        <li>Wichtig: Die Datei <code>.htaccess</code> muss mit hochgeladen werden. Sie beginnt mit einem Punkt und ist in FileZilla eventuell erst über <span class="ui">Server</span> → <span class="ui">Anzeigen versteckter Dateien erzwingen</span> sichtbar.</li>
+        <li><code>rydercup-daten.json</code> <b>nicht</b> hochladen. Sie enthält Kontaktdaten und wird nur im Installer ausgewählt.</li>
+      </ol>
+    </div>
+
+  </main>
+  <div class="foot"><span>Rydercup-App · Installation auf Strato</span><span>Seite 1 von 3</span></div>
+</section>
+
+<!-- Seite 2 -->
+<section class="page">
+  <header class="band slim">
+    <div class="emblem">RC</div>
+    <div>
+      <h1>Installieren und loslegen</h1>
+      <div class="sub">Installer, erste Anmeldung, Spieler</div>
+    </div>
+    <div class="right">Strato-Version</div>
+  </header>
+  <main>
+    <div class="card alert">
+      <h2 style="border-left-color:var(--red)">Schritt 2: Installer aufrufen</h2>
+      <p>Im Browser <b>https://deine-domain.de/rydercup/install.php</b> öffnen und ausfüllen:</p>
+      <ol class="steps">
+        <li><b>MySQL-Datenbank:</b> Server, Datenbankname und Benutzer sind vorausgefüllt. Nur das <b>Datenbank-Kennwort</b> eintippen. Präfix <code>rc_</code> so lassen.</li>
+        <li><b>Haupt-Admin:</b> Name „Jacques Casez“, deine E-Mail-Adresse und ein <b>neues, eigenes Admin-Kennwort</b> (mindestens 8 Zeichen, zweimal). Mit E-Mail und diesem Kennwort meldest du dich später in der App an. Bitte <b>nicht</b> das Datenbank-Kennwort nehmen.</li>
+        <li><b>Einladungscode:</b> Vorschlag übernehmen oder eigenen Code eintragen. Den Code gibst du an die Spieler weiter.</li>
+        <li><b>Daten übernehmen:</b> <code>rydercup-daten.json</code> auswählen. So kommen 23 Spieler, Aufstellungen, Ergebnisse, Einstellungen, Budget und beide Logos mit.</li>
+        <li><span class="ui">App installieren</span> klicken. Der Installer legt die Tabellen an, schreibt <code>config.php</code> und <b>löscht sich danach selbst</b>. Falls er das meldet, <code>install.php</code> per FTP löschen.</li>
+      </ol>
+    </div>
+    <div class="card gold">
+      <h2>Schritt 3: Erste Anmeldung</h2>
+      <ol class="steps">
+        <li><b>https://deine-domain.de/rydercup/</b> öffnen, oben rechts <span class="ui">Anmelden</span> klicken, E-Mail und Admin-Kennwort eingeben.</li>
+        <li>Die App verknüpft dein Konto automatisch mit „Jacques Casez“. Alle Admin-Reiter, das Budget und <span class="ui">Rollen</span> sind sofort da.</li>
+        <li>Oben in der Leiste findest du <span class="ui">Konten</span> (nur für dich), <span class="ui">Kennwort</span> und <span class="ui">Abmelden</span>.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Schritt 4: Spieler, Scorer und Admins</h2>
+      <ol class="steps">
+        <li>Schicke allen den Link <b>https://deine-domain.de/rydercup/</b> und den <b>Einladungscode</b>. Ein Claude-Konto braucht niemand mehr.</li>
+        <li>Jeder klickt <span class="ui">Registrieren</span>, gibt Name, E-Mail, ein eigenes Kennwort und den Code ein und wählt danach bei <b>„Wer bist du?“</b> seinen Namen.</li>
+        <li>Wie bisher: Rolle im Kader festlegen, Scorer in den Flights einteilen und die Zuordnung im Reiter <span class="ui">Rollen</span> bestätigen.</li>
+        <li><b>Ohne Anmeldung</b> sieht jeder den Live-Stand. Das ist praktisch für Zuschauer und den Fernseher im Clubhaus.</li>
+      </ol>
+    </div>
+
+  </main>
+  <div class="foot"><span>Rydercup-App · Installation auf Strato</span><span>Seite 2 von 3</span></div>
+</section>
+
+<!-- Seite 3 -->
+<section class="page">
+  <header class="band slim">
+    <div class="emblem">RC</div>
+    <div>
+      <h1>Im Betrieb</h1>
+      <div class="sub">Kennwörter, Sicherung, Rechte</div>
+    </div>
+    <div class="right">Strato-Version</div>
+  </header>
+  <main>
+    <div class="two">
+      <div class="card">
+        <h3>Kennwort vergessen?</h3>
+        <p style="margin:0">Unter <span class="ui">Konten</span> → <span class="ui">Kennwort setzen</span> vergibst du ein neues Kennwort und gibst es der Person persönlich. Sie ändert es danach selbst über <span class="ui">Kennwort</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Datensicherung</h3>
+        <p style="margin:0">Unter <span class="ui">Konten</span> → <span class="ui">Alle Daten herunterladen</span> bekommst du eine JSON-Datei. Am besten vor und nach jedem Spieltag sichern.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Gut zu wissen</h2>
+      <ul class="dots">
+        <li><b>Live:</b> Jede offene Seite holt alle 3 Sekunden den neuesten Stand (im Hintergrund alle 15 Sekunden). Neu laden ist nicht nötig.</li>
+        <li><b>Rechte prüft der Server:</b> Gäste lesen nur. Scorer dürfen nur die Matches ihres eigenen Flights eintragen. Kader, Aufstellung und Einstellungen ändern nur Admins. Budget und Rollen ändert nur der Haupt-Admin. Kontaktdaten sehen nur Admins.</li>
+        <li><b>Registrierung schließen:</b> Unter <span class="ui">Konten</span> → <span class="ui">Neue Konten erlauben</span> abschalten, sobald alle ihr Konto haben.</li>
+        <li><b>Die claude.ai-App bleibt</b> unverändert bestehen. Ab der Installation zählen die Daten auf Strato; beide Versionen gleichen sich nicht ab.</li>
+        <li><b>Neu installieren:</b> In phpMyAdmin die Tabellen <code>rc_…</code> löschen, <code>config.php</code> und <code>install.lock</code> per FTP entfernen und <code>install.php</code> erneut hochladen.</li>
+      </ul>
+    </div>
+  </main>
+  <div class="foot"><span>Rydercup-App · Installation auf Strato</span><span>Seite 3 von 3</span></div>
+</section>
+</body>
+</html>

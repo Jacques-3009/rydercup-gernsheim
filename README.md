@@ -23,6 +23,27 @@ App für den jährlichen Rydercup im GC Gernsheim (Parkland-Platz): **Team Germa
 - Sieg 1 Punkt, geteilt ½ Punkt; bei Gleichstand gewinnt der Vorjahressieger im Stechen.
 - Rollen: Spieler, Scorer (nur eigener Flight), Admin; Haupt-Admin ist der Besitzer der App (Jacques Casez).
 
+## Strato-Version (eigener Webspace, PHP + MySQL)
+
+Die gleiche App läuft auch ohne claude.ai auf einem eigenen Webspace. Dabei ersetzt `strato/src/rc-runtime.js` die claude.ai-Schnittstelle (`window.claude.use("db" | "user" | "assets")`) durch eine eigene PHP-API mit MySQL. Spieler melden sich mit E-Mail und Kennwort an, und die Live-Daten werden alle 3 Sekunden abgerufen.
+
+| Datei | Inhalt |
+|---|---|
+| `strato/src/api.php` | JSON-API: Anmeldung, Registrierung (mit Einladungscode), Live-Abruf, Schreiben mit Rechteprüfung, Logos, Konten, Sicherung |
+| `strato/src/lib.php` | Datenbank, Rollenlogik (wie in der App), Schreibregeln |
+| `strato/src/install.php` | Einmaliger Installer: Tabellen, `config.php`, Haupt-Admin, Datenübernahme |
+| `strato/src/blob.php` | Liefert die hochgeladenen Logos aus |
+| `strato/src/rc-runtime.js` | Ersetzt die claude.ai-Laufzeit und enthält die Anmelde-Leiste |
+| `strato/build.js` | Baut `strato/dist/rydercup/` aus `rydercup-gernsheim.html` und `strato/src/` |
+| `strato/anleitung-strato.html` | Installationsanleitung (PDF: `strato/Rydercup-Installation-Strato.pdf`) |
+
+Paket bauen: `node strato/build.js`, danach den Ordner `strato/dist/rydercup` hochladen (siehe Anleitung).
+
+Nicht im Repository (siehe `.gitignore`):
+- `strato/install-defaults.json`: Vorbelegung des Installers
+- `strato/rydercup-daten.json`: Datenexport mit Kontaktdaten
+- `strato/dist/`, `strato/*.zip`: erzeugte Dateien
+
 ## PDFs neu erzeugen
 
 Die HTML-Vorlagen in `anleitung/` mit Chrome (headless) drucken, z. B.:
