@@ -340,6 +340,39 @@ hr.sep{border:0;border-top:1px dashed var(--line);margin:4px 0;width:100%}
 .logo{width:clamp(38px,9vw,60px);height:clamp(38px,9vw,60px);object-fit:contain;flex:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 3px rgba(255,255,255,.7))}
 .board .tg{display:flex;align-items:center;gap:10px} .board .ti{justify-content:flex-end}
 .board .tg .tx{display:flex;flex-direction:column}
+/* Bildergalerie */
+.gal-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.gal-y{font-family:var(--display);font-size:20px;margin:6px 0 0;display:flex;align-items:baseline;gap:8px}
+.gal-y small{font-family:var(--body);font-size:13px;color:var(--muted);font-weight:600}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+@media (max-width:520px){.gal-grid{grid-template-columns:repeat(3,1fr);gap:4px}}
+.gal-it{position:relative;aspect-ratio:1;border:0;padding:0;margin:0;border-radius:10px;overflow:hidden;background:var(--surface2);cursor:zoom-in;display:block;width:100%}
+@media (max-width:520px){.gal-it{border-radius:6px}}
+.gal-it img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.gal-it:hover img{transform:scale(1.04)}
+.gal-it:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gal-it .cap{position:absolute;inset:auto 0 0;padding:18px 8px 6px;font-size:12px;line-height:1.25;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gal-up{display:inline-flex;align-items:center;gap:6px}
+.gal-prog{height:4px;border-radius:4px;background:var(--surface2);overflow:hidden}.gal-prog i{display:block;height:100%;background:var(--gold);transition:width .3s}
+#lb{position:fixed;inset:0;z-index:60;background:rgba(5,12,15,.95);color:#fff;display:flex;flex-direction:column;touch-action:pan-y}
+#lb[hidden]{display:none}
+.lb-top,.lb-bot{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.lb-top{justify-content:space-between;padding-top:max(10px,env(safe-area-inset-top,0px));font-size:14px}
+.lb-top .cnt{color:var(--gold);font-weight:700;font-family:var(--display);font-size:18px;letter-spacing:.06em}
+.lb-img{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.lb-img img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.lb-b{font:inherit;font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.lb-b:hover{background:rgba(255,255,255,.18)}
+.lb-b.danger{border-color:#ef6b62;color:#ffb4ae}
+.lb-b.danger.go{background:#b3261e;color:#fff}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;font-size:24px;line-height:1;padding:0;justify-content:center}
+.lb-nav.l{left:12px}.lb-nav.r{right:12px}
+@media (max-width:520px){.lb-nav{display:none}}
+.lb-bot{padding-bottom:max(12px,env(safe-area-inset-bottom,0px));justify-content:space-between}
+.lb-cap{flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lb-cap b{font-size:15px}.lb-cap span{font-size:13px;color:#b9c6c8}
+.lb-cap input{font:inherit;font-size:15px;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:7px 10px;width:100%}
+.lb-acts{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 
 <header class="board" aria-live="polite">
@@ -355,6 +388,7 @@ hr.sep{border:0;border-top:1px dashed var(--line);margin:4px 0;width:100%}
   <nav class="tabs" id="tabs">
     <a href="#stand" id="tab-stand">Live-Stand</a>
     <a href="#scoring" id="tab-scoring">Scoring</a>
+    <a href="#galerie" id="tab-gal">Galerie</a>
     <span class="adm" id="tab-adm" hidden>Admin</span>
     <a href="#vormittag" id="tab-vm" class="ad" hidden>Vormittag · Vierer</a>
     <a href="#nachmittag" id="tab-nm" class="ad" hidden>Nachmittag · Einzel</a>
@@ -378,7 +412,7 @@ const DEF_CFG = {title:"Rydercup 2027", date:"2027-09-18", cr:68.9, slope:120, p
 const LS_KEY = "rydercup-gernsheim-v1";
 
 const S = {mode:"loading", db:null, user:null, canWrite:true, canAdmin:true, canScore:true, isOwner:false, uid:null,
-  cfg:{...DEF_CFG}, players:{}, lineup:{}, scores:{}, claims:{}, approvals:{}, profiles:{}, contacts:{}, budget:{}, archive:{}, archYear:null, me:null, role:3,
+  cfg:{...DEF_CFG}, players:{}, lineup:{}, scores:{}, claims:{}, approvals:{}, profiles:{}, contacts:{}, budget:{}, archive:{}, archYear:null, photos:{}, galYear:null, lb:null, me:null, role:3,
   tab:"stand", pending:false, confirmDel:null};
 
 /* ---------- Rollen: 1 Spieler (ansehen), 2 Scorer (Ergebnisse eintragen), 3 Admin (Spieler, Aufstellung, Einstellungen) ----------
@@ -591,8 +625,8 @@ async function start(){
   const settle = k => { seen[k] = true; if (seen.players && seen.claims) S.loaded = true; if (seen.cfg && seen.players && seen.lineup && seen.scores && seen.claims){ seen.ok = true; S.stale = false; clearTimeout(timer); } };
   const fail = e => { console.error(e); if (e && e.code === "revoked") S.canWrite = false; clearTimeout(timer); recomputeRole(); render(); };
   db.doc("config/main").onSnapshot(s => { S.cfg = {...DEF_CFG, ...(s.exists ? plain(s.data()) : {})}; if (!s.metadata.fromCache) settle("cfg"); render(); }, fail);
-  for (const [coll, key] of [["players","players"],["lineup","lineup"],["scores","scores"],["claims","claims"],["roles","approvals"],["archive","archive"]]){
-    db.collection(coll).onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = plain(d.data()); }); S[key] = o; if (!s.metadata.fromCache) settle(key); recomputeRole(); render(); if (key === "claims") loadProfiles(); }, coll === "roles" || coll === "archive" ? () => {} : fail);
+  for (const [coll, key] of [["players","players"],["lineup","lineup"],["scores","scores"],["claims","claims"],["roles","approvals"],["archive","archive"],["photos","photos"]]){
+    db.collection(coll).onSnapshot(s => { const o = {}; s.docs.forEach(d => { o[d.id] = plain(d.data()); }); S[key] = o; if (!s.metadata.fromCache) settle(key); recomputeRole(); render(); if (key === "claims") loadProfiles(); }, ["roles","archive","photos"].includes(coll) ? () => {} : fail);
   }
 }
 
@@ -648,6 +682,120 @@ function historyCard(){
   return `<div class="card"><h2>Bisherige Rydercups</h2><div class="tbl"><table class="list"><thead><tr><th>Jahr</th><th>Datum</th><th>Sieger</th><th class="n">Ergebnis</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
+/* ---------- Bildergalerie (photos/<id>) ----------
+   Jedes Foto: {a: Datei-ID, y: Rydercup-Jahr, pid/by: Spieler, uid: Konto, cap: Bildunterschrift, at, w, h}.
+   Ansehen dürfen alle angemeldeten Spieler; hochladen alle, die ihren Namen gewählt haben (und Admins);
+   löschen und beschriften nur, wer das Foto hochgeladen hat, oder ein Admin. */
+const imgUrl = id => typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id) ? "/_blob/" + id : "";
+const galCanUpload = () => !!S.assets && (S.mode !== "live" || (S.canWrite && (S.realAdmin || !!S.me)));
+const galCanEdit = ph => !!ph && (S.mode !== "live" || S.realAdmin || (!!S.uid && ph.uid === S.uid));
+function galPhotos(){ return Object.entries(S.photos || {}).filter(([, p]) => p && imgUrl(p.a)).map(([id, p]) => ({id, ...p})).sort((a, b) => (b.y - a.y) || ((a.at || 0) - (b.at || 0))); }
+function galYears(){ const s = new Set(galPhotos().map(p => String(p.y))); s.add(yearOf(S.cfg.date)); archiveList().forEach(a => s.add(String(a.year))); return [...s].filter(Boolean).sort((a, b) => b - a); }
+const galSel = () => S.galYear || "all";
+function galList(){ const y = galSel(); return galPhotos().filter(p => y === "all" || String(p.y) === y); }
+const galUpYear = () => galSel() === "all" ? yearOf(S.cfg.date) : galSel();
+function viewGallery(){
+  const years = galYears(), sel = galSel(), all = galPhotos(), list = galList();
+  const cnt = y => all.filter(p => String(p.y) === y).length;
+  const btn = (id, label, n) => `<button type="button" class="yr ${sel === id ? "on" : ""}" data-act="galyear" data-y="${esc(id)}" aria-pressed="${sel === id}">${label}${n ? ` <small>${n}</small>` : ""}</button>`;
+  const bar = `<nav class="yrs" aria-label="Jahr wählen"><span class="yrs-l">Fotos</span>${btn("all", "Alle", all.length)}${years.map(y => btn(y, esc(y), cnt(y))).join("")}</nav>`;
+  const up = galCanUpload()
+    ? `<div class="row gal-up"><label class="btn primary" for="gal-file">＋ Fotos hinzufügen</label><input type="file" id="gal-file" data-act="galup" accept="image/*" multiple hidden>
+        <span class="small muted">für Rydercup ${esc(galUpYear())}</span></div>`
+    : S.mode === "live" && !S.uid ? `<span class="small muted">Zum Hochladen bitte anmelden.</span>`
+    : S.mode === "live" && !S.me && !S.realAdmin ? `<span class="small muted">Zum Hochladen oben unter „Wer bist du?“ deinen Namen wählen.</span>` : "";
+  const prog = S.galBusy ? `<div class="small muted">Foto ${S.galBusy.done + 1 > S.galBusy.n ? S.galBusy.n : S.galBusy.done + 1} von ${S.galBusy.n} wird hochgeladen …</div><div class="gal-prog"><i style="width:${Math.round(S.galBusy.done / S.galBusy.n * 100)}%"></i></div>` : "";
+  const head = `<div class="card"><div class="gal-head"><div><h2>Bildergalerie</h2><p class="small muted" style="margin:4px 0 0">Die schönsten Momente vom Rydercup. Antippen vergrößert das Foto.</p></div>${up}</div>${bar}${prog}</div>`;
+  if (!all.length && S.mode === "live" && !S.uid) return head + `<div class="empty"><h2>Galerie</h2><p>Bitte oben anmelden, um die Fotos zu sehen.</p></div>`;
+  if (!list.length) return head + `<div class="empty"><h2>Noch keine Fotos${sel === "all" ? "" : " für " + esc(sel)}</h2><p>${galCanUpload() ? "Lade das erste Foto über „Fotos hinzufügen“ hoch." : "Sobald Fotos hochgeladen sind, erscheinen sie hier."}</p></div>`;
+  const tile = p => `<button type="button" class="gal-it" data-act="galopen" data-id="${esc(p.id)}" aria-label="Foto${p.cap ? ": " + esc(p.cap) : ""}${p.by ? " von " + esc(p.by) : ""} vergrößern"><img src="${imgUrl(p.a)}" alt="${esc(p.cap || "Foto Rydercup " + p.y)}" loading="lazy" decoding="async">${p.cap ? `<span class="cap">${esc(p.cap)}</span>` : ""}</button>`;
+  const groups = sel === "all" ? years.map(y => [y, list.filter(p => String(p.y) === y)]).filter(g => g[1].length) : [[sel, list]];
+  return head + groups.map(([y, ps]) => `<section class="card"><h3 class="gal-y">Rydercup ${esc(y)} <small>${ps.length} Foto${ps.length === 1 ? "" : "s"}</small></h3><div class="gal-grid">${ps.map(tile).join("")}</div></section>`).join("");
+}
+// Foto vor dem Hochladen verkleinern (längste Seite höchstens 1920 px, JPEG) – spart Speicher und Ladezeit
+async function shrinkPhoto(file){
+  const im = await loadImg(file);
+  const sc = Math.min(1, 1920 / Math.max(im.naturalWidth, im.naturalHeight));
+  const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h); cx.imageSmoothingQuality = "high"; cx.drawImage(im, 0, 0, w, h);
+  for (const q of [0.85, 0.75, 0.6]){
+    const b = await new Promise(ok => cv.toBlob(ok, "image/jpeg", q));
+    if (b && (b.size < 2.8 * 1024 * 1024 || q === 0.6)) return {blob:b, w, h};
+  }
+  throw new Error("JPEG fehlgeschlagen");
+}
+async function galUpload(files){
+  if (!galCanUpload() || S.galBusy) return;
+  files = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name));
+  if (!files.length){ toast("Bitte Bilddateien auswählen."); return; }
+  if (files.length > 30){ toast("Bitte höchstens 30 Fotos auf einmal."); files = files.slice(0, 30); }
+  const y = +galUpYear(), me = S.me || null;
+  S.galBusy = {n:files.length, done:0}; render();
+  let ok = 0, bad = 0;
+  for (const f of files){
+    try{
+      if (f.size > 40 * 1024 * 1024) throw new Error("zu groß");
+      const {blob, w, h} = await shrinkPhoto(f);
+      const r = await S.assets.upload(blob, "photo");
+      const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      const doc = {a:r.id, y, pid:me ? me.id : null, by:me ? me.name : "", uid:S.uid || null, cap:"", at:Date.now(), w, h};
+      S.photos = {...S.photos, [id]:doc}; writeDoc("photos", id, doc); ok++;
+    }catch(e){ console.error(e); bad++; }
+    S.galBusy.done++; render();
+  }
+  S.galBusy = null; S.galYear = String(y); render();
+  toast(bad ? `${ok} Foto${ok === 1 ? "" : "s"} hochgeladen, ${bad} nicht lesbar oder zu groß (z. B. HEIC am PC: bitte als JPG speichern).` : `${ok} Foto${ok === 1 ? "" : "s"} hochgeladen.`);
+}
+function galDelete(id){
+  const p = S.photos[id]; if (!galCanEdit(p)) return;
+  const list = galList(), i = list.findIndex(x => x.id === id), next = list[i + 1] || list[i - 1];
+  const o = {...S.photos}; delete o[id]; S.photos = o;
+  writeDoc("photos", id, null);
+  if (S.assets && typeof S.assets.remove === "function") S.assets.remove(p.a).catch(() => {});
+  S.lb = next ? next.id : null; S.lbDel = false; render(); if (!S.lb) lbRender();
+  toast("Foto gelöscht.");
+}
+// Großansicht (liegt außerhalb von #app, damit Live-Aktualisierungen sie nicht schließen)
+function lbEl(){
+  let el = document.getElementById("lb"); if (el) return el;
+  el = document.createElement("div"); el.id = "lb"; el.hidden = true; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Foto-Großansicht");
+  document.body.appendChild(el);
+  let sx = null, sy = 0;
+  el.addEventListener("touchstart", e => { if (e.touches.length === 1 && !e.target.closest("input")){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, {passive:true});
+  el.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) lbStep(dx < 0 ? 1 : -1); else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) lbClose(); }, {passive:true});
+  el.addEventListener("click", e => { if (e.target === el || e.target.classList.contains("lb-img")) lbClose(); });
+  return el;
+}
+function lbOpen(id){ S.lb = id; S.lbDel = false; S._lbFocus = document.activeElement; document.documentElement.style.overflow = "hidden"; lbRender(); const c = document.querySelector("#lb [data-act=lbclose]"); if (c) c.focus(); }
+function lbClose(){ S.lb = null; S.lbDel = false; lbRender(); document.documentElement.style.overflow = ""; const f = S._lbFocus; S._lbFocus = null; if (f && f.isConnected) f.focus(); }
+function lbStep(d){ const list = galList(), i = list.findIndex(p => p.id === S.lb); if (i < 0 || list.length < 2) return; S.lb = list[(i + d + list.length) % list.length].id; S.lbDel = false; lbRender(); }
+function lbRender(){
+  const el = lbEl(), list = galList(), i = list.findIndex(p => p.id === S.lb), p = list[i];
+  if (!S.lb || !p){ el.hidden = true; el.innerHTML = ""; if (S.lb){ S.lb = null; document.documentElement.style.overflow = ""; } return; }
+  // Bildunterschrift wird gerade bearbeitet: nicht neu aufbauen
+  if (!el.hidden && el.dataset.id === p.id && el.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+  const edit = galCanEdit(p), when = p.at ? new Date(p.at).toLocaleDateString("de-DE", {day:"2-digit", month:"2-digit", year:"numeric"}) : "";
+  const meta = [p.by ? "Foto von " + esc(p.by) : "", "Rydercup " + esc(String(p.y)), when ? "hochgeladen am " + when : ""].filter(Boolean).join(" · ");
+  el.dataset.id = p.id; el.hidden = false;
+  el.innerHTML = `<div class="lb-top"><span class="cnt">${i + 1} / ${list.length}</span><button class="lb-b" data-act="lbclose" aria-label="Schließen">✕ Schließen</button></div>
+    <div class="lb-img">${list.length > 1 ? `<button class="lb-b lb-nav l" data-act="lbprev" aria-label="Vorheriges Foto">‹</button>` : ""}
+      <img src="${imgUrl(p.a)}" alt="${esc(p.cap || "Foto Rydercup " + p.y)}">
+      ${list.length > 1 ? `<button class="lb-b lb-nav r" data-act="lbnext" aria-label="Nächstes Foto">›</button>` : ""}</div>
+    <div class="lb-bot"><div class="lb-cap">${edit ? `<input id="lb-cap" data-act="galcap" data-id="${esc(p.id)}" value="${esc(p.cap || "")}" maxlength="140" placeholder="Bildunterschrift hinzufügen …" aria-label="Bildunterschrift">` : p.cap ? `<b>${esc(p.cap)}</b>` : ""}<span>${meta}</span></div>
+      <div class="lb-acts">${imgUrl("x").startsWith("/") ? "" /* claude.ai erlaubt keine Download-Links */ : `<a class="lb-b" href="${imgUrl(p.a)}" download="Rydercup-${esc(String(p.y))}-${i + 1}.jpg" target="_blank" rel="noopener">⤓ Speichern</a>`}
+      ${edit ? (S.lbDel ? `<button class="lb-b danger go" data-act="galdel" data-id="${esc(p.id)}">Wirklich löschen</button><button class="lb-b" data-act="galdelno">Abbrechen</button>` : `<button class="lb-b danger" data-act="galdelask">Löschen</button>`) : ""}</div></div>`;
+}
+document.addEventListener("keydown", e => {
+  if (!S.lb) return;
+  if (e.key === "Escape"){ e.preventDefault(); lbClose(); return; }
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight"){ e.preventDefault(); lbStep(1); } else if (e.key === "ArrowLeft"){ e.preventDefault(); lbStep(-1); }
+  else if (e.key === "Tab"){ const f = [...document.querySelectorAll("#lb button, #lb a, #lb input")]; if (!f.length) return; const a = f[0], z = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
+});
+
 /* ---------- Rendering ---------- */
 function render(force){
   const ae = document.activeElement;
@@ -658,7 +806,7 @@ function render(force){
   // Admin-Bereich: Kader, Einstellungen, Rollen (Rollen bestätigt nur der Besitzer)
   const adminArea = S.canAdmin || ownerAdmin;
   // Admin-Bereich: Vormittag, Nachmittag (Aufstellung), Kader, Einstellungen, Rollen
-  const tabs = ["stand"].concat(S.canScore ? ["scoring"] : []).concat(adminArea ? ["vormittag","nachmittag","spieler","budget","einstellungen"] : []).concat(ownerAdmin ? ["rollen"] : []);
+  const tabs = ["stand"].concat(S.canScore ? ["scoring"] : []).concat(["galerie"]).concat(adminArea ? ["vormittag","nachmittag","spieler","budget","einstellungen"] : []).concat(ownerAdmin ? ["rollen"] : []);
   document.getElementById("tab-budget").hidden = !adminArea; document.getElementById("tab-vm").hidden = !adminArea; document.getElementById("tab-nm").hidden = !adminArea;
   S.tab = tabs.includes(h) ? h : (S.view === "scorer" && S.canScore ? "scoring" : "stand");
   const rl = document.getElementById("tab-rollen"), st = document.getElementById("tab-einstellungen");
@@ -675,10 +823,11 @@ function render(force){
     app.innerHTML = (S.stale ? `<div class="card small muted">Die gemeinsamen Daten sind gerade nicht erreichbar. Angezeigt wird der letzte bekannte Stand.</div>` : "")
       + (S.mode === "local" ? `<div class="card small muted">Lokaler Modus: Eingaben werden nur in diesem Browser gespeichert.</div>` : "")
       + (S.arch ? "" : whoBar())
-      + ({stand:viewStand, vormittag:() => viewSession("vierer"), nachmittag:() => viewSession("einzel"), scoring:viewScoring, spieler:viewPlayers, budget:viewBudget, einstellungen:viewSettings, rollen:viewRoles}[S.tab])();
+      + ({stand:viewStand, vormittag:() => viewSession("vierer"), nachmittag:() => viewSession("einzel"), scoring:viewScoring, galerie:viewGallery, spieler:viewPlayers, budget:viewBudget, einstellungen:viewSettings, rollen:viewRoles}[S.tab])();
   });
   window.scrollTo(0, y);
   addTopScrollbars();
+  if (S.lb) lbRender();
 }
 // Zusätzliche Scroll-Leiste oberhalb jeder Tabelle, die breiter als der Bildschirm ist (mit der unteren gekoppelt) – wie in „The Cup“
 function addTopScrollbars(){
@@ -1333,6 +1482,13 @@ document.addEventListener("click", e => {
     S.lineup = {}; S.scores = {}; S.confirmDel = null; S.cfg = {...S.cfg, live:null}; saveCfg(); saveLocal(); render(); toast("Spieltag zurückgesetzt."); return;
   }
   if (act === "cancel"){ S.confirmDel = null; render(); return; }
+  if (act === "galyear"){ S.galYear = b.dataset.y === "all" ? null : b.dataset.y; render(); return; }
+  if (act === "galopen"){ lbOpen(b.dataset.id); return; }
+  if (act === "lbclose"){ lbClose(); return; }
+  if (act === "lbprev" || act === "lbnext"){ lbStep(act === "lbnext" ? 1 : -1); return; }
+  if (act === "galdelask"){ S.lbDel = true; lbRender(); const g = document.querySelector("#lb [data-act=galdel]"); if (g) g.focus(); return; }
+  if (act === "galdelno"){ S.lbDel = false; lbRender(); return; }
+  if (act === "galdel"){ galDelete(b.dataset.id); return; }
   if (act === "year"){ S.archYear = b.dataset.y || null; if (S.tab !== "stand") location.hash = "#stand"; render(); window.scrollTo(0, 0); return; }
   if (act === "close"){ const v = closeVals();
     if (!/^\d{4}$/.test(v.y) || !/^\d{4}-\d{2}-\d{2}$/.test(v.nd) || v.nd <= v.d){ toast("Bitte gültige Daten eingeben – der neue Rydercup muss nach dem abgeschlossenen liegen."); return; }
@@ -1360,6 +1516,10 @@ async function closeYear(){
 document.addEventListener("change", e => {
   const el = e.target, act = el.dataset && el.dataset.act; if (!act) return;
   const mid = el.dataset.m, pid = el.dataset.p;
+  if (act === "galup"){ const fs = [...(el.files || [])]; el.value = ""; galUpload(fs); return; }
+  if (act === "galcap"){ const p = S.photos[el.dataset.id]; if (!galCanEdit(p)) return; const cap = el.value.trim().slice(0, 140);
+    if (cap !== (p.cap || "")){ const doc = {...p, cap}; S.photos = {...S.photos, [el.dataset.id]:doc}; writeDoc("photos", el.dataset.id, doc); toast("Bildunterschrift gespeichert."); }
+    el.blur(); render(); return; }
   if (act === "closef"){ S.closeForm = {...(S.closeForm || {}), [el.dataset.k]:el.value.trim()}; if (el.dataset.k === "d"){ delete S.closeForm.nd; delete S.closeForm.t; delete S.closeForm.nt; } if (el.dataset.k === "nd") delete S.closeForm.nt; S.confirmDel = null; el.blur(); render(true); return; }
   // Kader: Beitrag (€) und Zahlungsdatum je Spieler – Admins
   if (act === "pfee" || act === "ppaid"){
@@ -1491,6 +1651,6 @@ document.addEventListener("submit", e => {
   toast(name + " für " + (team === "g" ? "Team Germany" : "Team International") + " gemeldet." + (role > 1 ? " Rolle wirkt nach Bestätigung." : ""));
 });
 document.addEventListener("focusout", () => setTimeout(() => { if (S.pending) render(); }, 0));
-window.addEventListener("hashchange", () => { S.confirmDel = null; render(); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => { S.confirmDel = null; if (S.lb) lbClose(); render(); window.scrollTo(0, 0); });
 render(); start();
 </script>

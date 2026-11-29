@@ -3,10 +3,11 @@
    Läuft auf PHP 7.4+ mit MySQL 8 (Strato Webspace). Zum lokalen Testen auch mit SQLite. */
 declare(strict_types=1);
 
-const RC_COLLS = ['config', 'players', 'lineup', 'scores', 'claims', 'roles', 'contacts', 'budget', 'archive'];
+const RC_COLLS = ['config', 'players', 'lineup', 'scores', 'claims', 'roles', 'contacts', 'budget', 'archive', 'photos'];
 const RC_PUBLIC_READ = ['config', 'players', 'lineup', 'scores', 'claims', 'roles', 'archive'];
 const RC_MAX_DOC = 262144;          // 256 KB je Datensatz
-const RC_MAX_ASSET = 3145728;       // 3 MB je Logo
+const RC_MAX_ASSET = 3145728;       // 3 MB je Logo oder Foto (die App verkleinert Fotos vorher)
+const RC_MAX_PHOTOS = 300;          // höchstens so viele Fotos je Konto (Admins unbegrenzt)
 
 function rc_config(): ?array {
   $f = __DIR__ . '/config.php';
@@ -125,7 +126,8 @@ function rc_role(PDO $pdo, string $p, ?array $u): int {
   $apr = ($ap && (string)($ap['pid'] ?? '') === $pid) ? (int)($ap['role'] ?? 1) : 0;
   return max(1, min($want, $apr));
 }
-function rc_readable(int $role): array { return $role >= 3 ? RC_COLLS : RC_PUBLIC_READ; }
+/* Galerie (photos) sehen nur angemeldete Konten, Kontaktdaten und Budget nur Admins */
+function rc_readable(int $role): array { return $role >= 3 ? RC_COLLS : ($role >= 1 ? array_merge(RC_PUBLIC_READ, ['photos']) : RC_PUBLIC_READ); }
 
 /* Schreibregeln je Sammlung (der Server prüft sie, die App blendet zusätzlich Bedienelemente aus) */
 function rc_can_write(int $role, ?array $u, string $coll, string $id, ?PDO $pdo = null, string $p = 'rc_'): bool {
@@ -144,6 +146,12 @@ function rc_can_write(int $role, ?array $u, string $coll, string $id, ?PDO $pdo 
       return $lu && $claim && !empty($lu['scorer']) && (string)$lu['scorer'] === (string)($claim['pid'] ?? '');
     case 'claims': return $id === $u['id'] || $owner;
     case 'roles': case 'budget': return $owner;
+    case 'photos':
+      // Fotos: jedes angemeldete Konto darf hochladen; ändern/löschen nur eigene Fotos (Admins alle)
+      if ($role >= 3) return true;
+      if ($role < 1 || !$pdo) return false;
+      $ex = rc_get($pdo, $p, 'photos', $id);
+      return !$ex || (string)($ex['uid'] ?? '') === (string)$u['id'];
   }
   return false;
 }

@@ -84,6 +84,8 @@ try {
         if ($d === null) fail('bad_request', 'Daten fehlen.');
         // Eigene Zuordnung: nur Spieler-ID und Zeitpunkt
         if ($c === 'claims' && !$me['is_owner']) $d = ['pid' => (string)($d->pid ?? ''), 'at' => (int)($d->at ?? time() * 1000)];
+        // Fotos: Konto des Hochladenden festhalten (Admins dürfen fremde Fotos bearbeiten, ohne den Urheber zu ändern)
+        if ($c === 'photos' && ($role < 3 || !isset($d->uid))) { $ex = rc_get($pdo, $P, 'photos', $i); $d->uid = $ex && isset($ex['uid']) ? (string)$ex['uid'] : $me['id']; }
       }
       $rev = rc_write($pdo, $P, $c, $i, $d);
       out(['rev' => $rev, 'd' => $d]);
@@ -91,7 +93,14 @@ try {
     case 'upload':
       if (!$post) fail('bad_request', 'POST erwartet.', 405);
       if (!$me) fail('invalid_argument', 'Bitte zuerst anmelden.', 401);
-      if (rc_role($pdo, $P, $me) < 3) fail('invalid_argument', 'Nur Admins können Logos hochladen.', 403);
+      $urole = rc_role($pdo, $P, $me);
+      // Logos: nur Admins; Fotos für die Galerie (?k=photo): jedes angemeldete Konto, mit Obergrenze je Konto
+      if (($_GET['k'] ?? '') === 'photo') {
+        if ($urole < 3) {
+          $cn = $pdo->prepare("SELECT COUNT(*) FROM {$P}assets WHERE owner = ?"); $cn->execute([$me['id']]);
+          if ((int)$cn->fetchColumn() >= RC_MAX_PHOTOS) fail('invalid_argument', 'Du hast bereits ' . RC_MAX_PHOTOS . ' Fotos hochgeladen.', 403);
+        }
+      } elseif ($urole < 3) fail('invalid_argument', 'Nur Admins können Logos hochladen.', 403);
       $raw = file_get_contents('php://input');
       if ($raw === false || $raw === '' || strlen($raw) > RC_MAX_ASSET) fail('bad_request', 'Die Datei ist leer oder größer als 3 MB.');
       $info = @getimagesizefromstring($raw);
@@ -102,6 +111,21 @@ try {
       $st->bindValue(1, $id); $st->bindValue(2, $info['mime']); $st->bindValue(3, $raw, PDO::PARAM_LOB); $st->bindValue(4, time(), PDO::PARAM_INT); $st->bindValue(5, $me['id']);
       $st->execute();
       out(['id' => $id, 'url' => 'blob.php?id=' . $id]);
+
+    /* Hochgeladene Datei löschen (Galerie): eigene Dateien oder als Admin */
+    case 'assetdel':
+      if (!$post) fail('bad_request', 'POST erwartet.', 405);
+      if (!$me) fail('invalid_argument', 'Bitte zuerst anmelden.', 401);
+      $id = (string)(body()['id'] ?? '');
+      if (!preg_match('/^[A-Za-z0-9_-]{1,40}$/', $id)) fail('bad_request', 'Ungültige Datei.');
+      $st = $pdo->prepare("SELECT owner FROM {$P}assets WHERE id = ?"); $st->execute([$id]); $ow = $st->fetchColumn();
+      if ($ow === false) out(['deleted' => false]);
+      if (rc_role($pdo, $P, $me) < 3 && (string)$ow !== (string)$me['id']) fail('invalid_argument', 'Nur eigene Fotos können gelöscht werden.', 403);
+      // Logos, die noch in den Einstellungen stehen, nicht löschen
+      $cf = rc_get($pdo, $P, 'config', 'main') ?? [];
+      if (in_array($id, [(string)($cf['logo_g'] ?? ''), (string)($cf['logo_i'] ?? '')], true)) out(['deleted' => false]);
+      $pdo->prepare("DELETE FROM {$P}assets WHERE id = ?")->execute([$id]);
+      out(['deleted' => true]);
 
     /* ---------- Konto ---------- */
     case 'login':
@@ -202,8 +226,11 @@ try {
       if (!$me || !$me['is_owner']) fail('invalid_argument', 'Nur für den Haupt-Admin.', 403);
       $data = [];
       foreach ($pdo->query("SELECT coll, id, data FROM {$P}docs WHERE deleted = 0 ORDER BY coll, id") as $r) $data[$r['coll']][$r['id']] = json_decode((string)$r['data']);
+      // Fotos der Galerie nur mit ?photos=1 (sonst würde die Sicherung sehr groß)
+      $skip = [];
+      if (empty($_GET['photos'])) foreach ((array)($data['photos'] ?? []) as $ph) if (is_object($ph) && isset($ph->a)) $skip[(string)$ph->a] = true;
       $assets = [];
-      foreach ($pdo->query("SELECT id, mime, data FROM {$P}assets") as $r) $assets[$r['id']] = ['mime' => $r['mime'], 'b64' => base64_encode(is_resource($r['data']) ? stream_get_contents($r['data']) : (string)$r['data'])];
+      foreach ($pdo->query("SELECT id, mime, data FROM {$P}assets") as $r) if (!isset($skip[$r['id']])) $assets[$r['id']] = ['mime' => $r['mime'], 'b64' => base64_encode(is_resource($r['data']) ? stream_get_contents($r['data']) : (string)$r['data'])];
       header('Content-Disposition: attachment; filename="rydercup-sicherung-' . date('Y-m-d') . '.json"');
       echo json_encode(['format' => 'rydercup-1', 'exported' => date('c'), 'data' => $data, 'assets' => $assets], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
       exit;

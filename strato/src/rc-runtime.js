@@ -118,7 +118,10 @@
     can: async p => p === "data.write" ? !!me : true,
     profiles: async ids => (await call("profiles", {ids})).profiles || {}
   };
-  const assets = {upload: async blob => { const j = await call("upload", blob, true); return {id: j.id, url: j.url}; }};
+  const assets = {
+    upload: async (blob, kind) => { const j = await call("upload" + (kind === "photo" ? "&k=photo" : ""), blob, true); return {id: j.id, url: j.url}; },
+    remove: async id => call("assetdel", {id})
+  };
 
   window.claude = {
     use: async name => {
@@ -283,7 +286,8 @@
           <label>Einladungscode<small>Leer = ohne Code.</small><input name="code" value="${esc(j.reg.code)}" autocomplete="off"></label>
           <div class="row"><button class="mini" type="submit">Speichern</button><span class="regmsg muted"></span></div></form>
         <h2 style="font-size:18px">Datensicherung</h2>
-        <div class="row"><a class="mini" href="api.php?a=export" download style="text-decoration:none">Alle Daten herunterladen (JSON)</a></div>`;
+        <div class="row"><a class="mini" href="api.php?a=export" download style="text-decoration:none">Alle Daten herunterladen (JSON, ohne Galerie-Fotos)</a>
+          <a class="mini" href="api.php?a=export&amp;photos=1" download style="text-decoration:none">mit Galerie-Fotos</a></div>`;
       box.querySelector(".regf").addEventListener("submit", async e => {
         e.preventDefault(); const f = e.target; const m = box.querySelector(".regmsg");
         try { await call("regcfg", {open: f.open.checked, code: f.code.value}); m.textContent = "Gespeichert."; if (sess) { sess.reg = {open: f.open.checked, code: !!f.code.value.trim()}; renderBar(sess); } }
